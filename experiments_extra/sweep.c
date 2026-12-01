@@ -460,12 +460,15 @@ static void metrics_ext(const SchedEvent *e, const uint32_t *fin, const uint8_t 
     }
 }
 
-static void run_ext_mode(FILE *fp_ext, const char *mode_name, unsigned seed,
+static int raw_ep[MAX_EVENTS];
+static uint32_t ep_t0_base[MAX_EVENTS];
+
+static void run_ext_mode(FILE *fp_ext, FILE *fp_ep, const char *mode_name, unsigned seed,
                          const SchedEvent *src_ev, const uint32_t *src_end, int m,
-                         const unsigned *loads, int nloads)
+                         int num_eps, const unsigned *loads, int nloads)
 {
     int li, i, p;
-    static uint32_t fin[MAX_EVENTS];
+    static uint32_t fin[MAX_EVENTS], ep_t0_s[MAX_EVENTS], ep_first_fin[MAX_EVENTS];
     static uint8_t dropped[MAX_EVENTS];
 
     for (li = 0; li < nloads; li++) {
@@ -478,6 +481,11 @@ static void run_ext_mode(FILE *fp_ext, const char *mode_name, unsigned seed,
             events[i].arrival_ms  = (uint32_t)(((uint64_t)src_ev[i].arrival_ms * 100u) / load);
             events[i].deadline_ms = (end_s + src_ev[i].deadline_ms) - events[i].arrival_ms;
             work += (long long)events[i].service_ms;
+        }
+        if (fp_ep && num_eps > 0) {
+            for (i = 0; i < num_eps; i++) {
+                ep_t0_s[i] = (uint32_t)(((uint64_t)ep_t0_base[i] * 100u) / load);
+            }
         }
         rho = events[m - 1].arrival_ms ? (double)work / (double)events[m - 1].arrival_ms : 0.0;
         for (p = 0; p < NPOL_EXT; p++) {
@@ -492,6 +500,31 @@ static void run_ext_mode(FILE *fp_ext, const char *mode_name, unsigned seed,
                     met.drop[2], met.drop[1], met.drop[0],
                     met.sum[2], met.mx[2], met.sum[1], met.mx[1], met.sum[0], met.mx[0],
                     met.sum_all, met.makespan, rho);
+            if (fp_ep && num_eps > 0) {
+                int covered = 0, within40 = 0;
+                long long d_sum = 0;
+                for (i = 0; i < num_eps; i++) ep_first_fin[i] = 0xFFFFFFFFu;
+                for (i = 0; i < m; i++) {
+                    if (events[i].zone == ZONE_CRITICAL && !dropped[i] &&
+                        (fin[i] - events[i].arrival_ms) <= events[i].deadline_ms) {
+                        int eid = raw_ep[events[i].event_id];
+                        if (eid >= 0 && eid < num_eps && fin[i] < ep_first_fin[eid]) {
+                            ep_first_fin[eid] = fin[i];
+                        }
+                    }
+                }
+                for (i = 0; i < num_eps; i++) {
+                    if (ep_first_fin[i] != 0xFFFFFFFFu) {
+                        uint32_t d = (ep_first_fin[i] > ep_t0_s[i]) ? (ep_first_fin[i] - ep_t0_s[i]) : 0u;
+                        covered++;
+                        d_sum += d;
+                        if (d <= 40u) within40++;
+                    }
+                }
+                fprintf(fp_ep, "%s,%u,%u,%s,%d,%d,%d,%lld\n",
+                        mode_name, seed, load, POL_NAME[p],
+                        num_eps, covered, within40, d_sum);
+            }
         }
     }
 }
@@ -509,6 +542,7 @@ int main(void)
     FILE *fp_det = fopen("results/det.csv", "w");
     FILE *fp_ext = fopen("results/sweep_ext.csv", "w");
     FILE *fp_aud = fopen("results/coalesce_audit.csv", "w");
+    FILE *fp_ep  = fopen("results/episode_metrics.csv", "w");
 
     fprintf(fp_all, "mode,seed,load,policy,crit_n,warn_n,safe_n,crit_miss,warn_miss,safe_miss,"
                     "crit_sum,crit_max,warn_sum,warn_max,safe_sum,safe_max,all_sum,makespan,rho\n");
@@ -519,13 +553,14 @@ int main(void)
     fprintf(fp_aud, "seed,raw_crit,raw_warn,raw_safe,gap_crit,gap_warn,gap_mean_span,gap_max_span,"
                     "gap_mean_dl100,gap_max_dl100,refrac_crit,refrac_warn,refrac_risk_inc,"
                     "latest_crit,latest_warn,latest_mean_hold,latest_max_hold,wc_esc_25ms\n");
+    fprintf(fp_ep,  "mode,seed,load,policy,ep_total,ep_covered,ep_within40_t0,ep_delay_sum\n");
 
     for (s = 1; s <= 101u; s++) {
         unsigned seed = (s == 101u) ? 2024u : s;
         unsigned tp = 0, fp = 0, fn = 0, tn = 0;
         int n;
 
-        /* Part A: N = 40 runs (RAW_40 & COAL_40) */
+        /* Part A: N = 40 runs (RAW_40, COAL_40, & strict COAL_40_REFRAC) */
         sensor_init(seed);
         n = sensor_generate_frames(frames, 40);
         for (i = 0; i < n; i++) {
@@ -545,6 +580,12 @@ int main(void)
         fprintf(fp_det, "DET,%u,%u,%u,%u,%u\n", seed, tp, fp, fn, tn);
         run_mode(fp_all, fp_leg, "RAW_40",  seed, n, 0, 0, loads, nloads);
         run_mode(fp_all, NULL,   "COAL_40", seed, n, 1, 0, loads, nloads);
+        {
+            static SchedEvent ref40_ev[MAX_EVENTS];
+            static uint32_t   ref40_end[MAX_EVENTS];
+            int mref40 = coalesce_refrac25(base_ev, n, 25u, ref40_ev, ref40_end, NULL);
+            run_ext_mode(fp_ext, NULL, "COAL_40_REFRAC", seed, ref40_ev, ref40_end, mref40, 0, loads, nloads);
+        }
 
         /* Part B: N = 1,000 finite long-horizon runs (seeds 1..100) */
         if (seed != 2024u) {
@@ -557,6 +598,9 @@ int main(void)
             long long gspan_sum = 0, gspan_max = 0, gdl_sum = 0, gdl_max = 0;
             int last_warn_valid = 0;
             uint32_t last_warn_t = 0;
+            int cur_ep = -1, in_ep = 0;
+            uint32_t last_crit_t = 0;
+            SceneType last_ep_sc = SCENE_COUNT;
 
             sensor_init(seed);
             n = sensor_generate_frames(frames, 1000);
@@ -571,15 +615,28 @@ int main(void)
                 raw_end_base[i] = frames[i].timestamp_ms;
                 if (dres[i].zone == ZONE_CRITICAL) {
                     raw_c++;
+                    if (!in_ep || frames[i].scene != last_ep_sc || (frames[i].timestamp_ms - last_crit_t) > 25u) {
+                        cur_ep++;
+                        ep_t0_base[cur_ep] = frames[i].timestamp_ms;
+                    }
+                    raw_ep[i] = cur_ep;
+                    in_ep = 1;
+                    last_crit_t = frames[i].timestamp_ms;
+                    last_ep_sc = frames[i].scene;
                     if (last_warn_valid && (frames[i].timestamp_ms - last_warn_t) <= 25u) wc_esc++;
-                } else if (dres[i].zone == ZONE_WARNING) {
-                    raw_w++;
-                    last_warn_valid = 1;
-                    last_warn_t = frames[i].timestamp_ms;
                 } else {
-                    raw_s++;
+                    raw_ep[i] = -1;
+                    in_ep = 0;
+                    if (dres[i].zone == ZONE_WARNING) {
+                        raw_w++;
+                        last_warn_valid = 1;
+                        last_warn_t = frames[i].timestamp_ms;
+                    } else {
+                        raw_s++;
+                    }
                 }
             }
+            int num_eps = cur_ep + 1;
             run_mode(fp_all, NULL, "LONG_RAW",   seed, n, 0, 0, loads, nloads);
             run_mode(fp_all, NULL, "LONG_COAL",  seed, n, 1, 0, loads, nloads);
             run_mode(fp_all, NULL, "CPU50_1000", seed, n, 0, 1, loads, nloads);
@@ -612,10 +669,10 @@ int main(void)
                     gap_c ? (double)gdl_sum / gap_c : 0.0, gdl_max,
                     ref_c, ref_w, rc_inc, lat_c, lat_w, lmean, (unsigned)lmax, wc_esc);
 
-            run_ext_mode(fp_ext, "LONG_RAW",      seed, base_ev, raw_end_base,  n,    loads, nloads);
-            run_ext_mode(fp_ext, "LONG_COAL",     seed, coal_ev, coal_end_base, mgap, loads, nloads);
-            run_ext_mode(fp_ext, "LONG_REFRAC25", seed, ref_ev,  ref_end,       mref, loads, nloads);
-            run_ext_mode(fp_ext, "LONG_LATEST25", seed, lat_ev,  lat_end,       mlat, loads, nloads);
+            run_ext_mode(fp_ext, fp_ep, "LONG_RAW",      seed, base_ev, raw_end_base,  n,    num_eps, loads, nloads);
+            run_ext_mode(fp_ext, fp_ep, "LONG_COAL",     seed, coal_ev, coal_end_base, mgap, num_eps, loads, nloads);
+            run_ext_mode(fp_ext, fp_ep, "LONG_REFRAC25", seed, ref_ev,  ref_end,       mref, num_eps, loads, nloads);
+            run_ext_mode(fp_ext, fp_ep, "LONG_LATEST25", seed, lat_ev,  lat_end,       mlat, num_eps, loads, nloads);
         }
     }
 
@@ -624,5 +681,6 @@ int main(void)
     fclose(fp_det);
     fclose(fp_ext);
     fclose(fp_aud);
+    fclose(fp_ep);
     return 0;
 }

@@ -77,25 +77,33 @@ for key, L in [("t_long100", 100), ("t_long400", 400), ("t_raw100", 100), ("t_ra
         ])
     out[key] = rows
 
-# 3. 13-load Feasibility Comparison (LONG_RAW vs LONG_COAL vs RAW_40)
-rows_feas = [["Load", "RAW_40 ρ", "RAW_40 P-EDF feas", "LONG_RAW ρ", "LONG_RAW P-EDF feas", "LONG_COAL ρ", "LONG_COAL SA noCrit", "LONG_COAL P-EDF feas"]]
+ex = pd.read_csv(os.path.join(R, "sweep_ext.csv"))
+aud = pd.read_csv(os.path.join(R, "coalesce_audit.csv"))
+epm = pd.read_csv(os.path.join(R, "episode_metrics.csv"))
+sep = pd.read_csv(os.path.join(R, "standing_episodes.csv"))
+
+# 3. 13-load Feasibility Comparison (RAW_40 vs LONG_RAW vs strict LONG_REFRAC25)
+rows_feas = [["Load", "RAW_40 ρ", "RAW_40 P-EDF feas", "LONG_RAW ρ", "LONG_RAW P-EDF feas", "REFRAC25 ρ", "REFRAC25 ZF / SA noCrit", "REFRAC25 P-EDF feas"]]
 for L in sorted(d_long.load.unique()):
     pe_r = d_raw40[(d_raw40.policy == "P-EDF") & (d_raw40.load == L)]
     pe_l = d_long[(d_long.policy == "P-EDF") & (d_long.load == L)]
-    pe_lc = d_long_coal[(d_long_coal.policy == "P-EDF") & (d_long_coal.load == L)]
-    sa_lc = d_long_coal[(d_long_coal.policy == "SAFETY-AWARE") & (d_long_coal.load == L)]
+    sub_ref = ex[(ex["mode"] == "LONG_REFRAC25") & (ex["seed"] <= 100) & (ex["load"] == L)]
+    pe_rf = sub_ref[sub_ref.policy == "P-EDF"]
+    zf_rf = sub_ref[sub_ref.policy == "ZONE-FIFO"]
+    sa_rf = sub_ref[sub_ref.policy == "SAFETY-AWARE"]
     rows_feas.append([
         f"{L}%",
         f"{pe_r.rho.mean():.2f}", f"{int(((pe_r.crit_miss+pe_r.warn_miss+pe_r.safe_miss)==0).sum())}/100",
         f"{pe_l.rho.mean():.2f}", f"{int(((pe_l.crit_miss+pe_l.warn_miss+pe_l.safe_miss)==0).sum())}/100",
-        f"{pe_lc.rho.mean():.2f}", f"{int((sa_lc.crit_miss==0).sum())}/100",
-        f"{int(((pe_lc.crit_miss+pe_lc.warn_miss+pe_lc.safe_miss)==0).sum())}/100",
+        f"{pe_rf.rho.mean():.2f}",
+        f"{int((zf_rf.crit_miss==0).sum())}/100 / {int((sa_rf.crit_miss==0).sum())}/100",
+        f"{int(((pe_rf.crit_miss+pe_rf.warn_miss+pe_rf.safe_miss)==0).sum())}/100",
     ])
 out["t_feas_all"] = rows_feas
 
 # 4. Coalesced vs Raw comparison (400% overload & 100%)
 rows_coal = [["Stream (100 seeds)", "Mean crit/warn/safe", "rho (100%)", "rho (400%)", "FIFO crit 400%", "Fixed crit 400%", "SA crit 400%", "Zone-FIFO crit 400%", "EDF crit 400%"]]
-for lbl, src in [("RAW_40 (N=40)", d_raw40), ("COAL_40 (25 ms coal.)", d_coal40), ("LONG_RAW (N=1,000)", d_long), ("LONG_COAL (25 ms coal.)", d_long_coal)]:
+for lbl, src in [("RAW_40 (N=40)", d_raw40), ("COAL_40_REFRAC (strict 25 ms)", prep(ex[ex["mode"] == "COAL_40_REFRAC"])), ("LONG_RAW (N=1,000)", d_long), ("LONG_REFRAC25 (strict 25 ms)", prep(ex[ex["mode"] == "LONG_REFRAC25"]))]:
     g100 = src[(src.load == 100) & (src.policy == "FIFO")]
     g400 = src[src.load == 400]
     mc, mw, ms = g100.crit_n.mean(), g100.warn_n.mean(), g100.safe_n.mean()
@@ -145,9 +153,13 @@ for rule in ["Weighted+both_close", "2-of-3 voting", "Max-of-sensors", "Weighted
     ])
 out["t_roc40"] = rows_roc
 
-# 6. Case Study Seed 2024 (RAW_40 100%, RAW_40 400%, COAL_40 400%)
-for key, mode, L in [("t_2024_100", "RAW_40", 100), ("t_2024_400", "RAW_40", 400), ("t_2024_coal400", "COAL_40", 400)]:
-    sub = df_all[(df_all["mode"] == mode) & (df_all["seed"] == 2024) & (df_all["load"] == L)]
+# 6. Case Study Seed 2024 (RAW_40 100%, RAW_40 400%, strict COAL_40_REFRAC 400%)
+for key, src_df, mode, L in [
+    ("t_2024_100", df_all, "RAW_40", 100),
+    ("t_2024_400", df_all, "RAW_40", 400),
+    ("t_2024_coal400", ex, "COAL_40_REFRAC", 400),
+]:
+    sub = src_df[(src_df["mode"] == mode) & (src_df["seed"] == 2024) & (src_df["load"] == L)]
     rows = [["Policy", "Avg all", "Avg crit", "Avg warn", "Avg safe", "Max crit", "Crit miss", "Warn miss", "Total miss", "Makespan"]]
     for p in ORDER_7:
         r = sub[sub.policy == p].iloc[0]
@@ -259,21 +271,20 @@ out["mc_holdout"] = {
 }
 
 # 11. Extended Overload Baselines (sweep_ext.csv) & Coalescing Audit (coalesce_audit.csv)
-ex = pd.read_csv(os.path.join(R, "sweep_ext.csv"))
-aud = pd.read_csv(os.path.join(R, "coalesce_audit.csv"))
 EXT_POLS = [
     ("FIFO", "FIFO"), ("FIXED-SENSOR", "Fixed (sensor)"), ("EDF", "EDF"),
-    ("ZONE-FIFO", "Zone-FIFO"), ("SA-RISK-ONLY", "SA (risk only)"), ("SAFETY-AWARE", "Safety-aware"),
-    ("P-ZONE-FIFO", "Preemptive zone"), ("ZONE-LIFO", "Zone-LIFO"), ("GLOBAL-LIFO", "Global-LIFO"),
-    ("DROP-EXPIRED", "Drop-Expired"), ("BOUNDED-Q4", "Bounded-Q4 (K=4)"), ("LATEST-SLOT", "Latest-Slot (K=1)")
+    ("ZONE-FIFO", "Zone-FIFO"), ("SA-RISK-ONLY", "SA (risk only)"), ("SA-AGING-ONLY", "SA (aging only)"),
+    ("SAFETY-AWARE", "Safety-aware"), ("P-ZONE-FIFO", "Preemptive zone"), ("ZONE-LIFO", "Zone-LIFO"),
+    ("GLOBAL-LIFO", "Global-LIFO"), ("DROP-EXPIRED", "Drop-Expired"), ("BOUNDED-Q4", "Bounded-Q4 (K=4)"),
+    ("LATEST-SLOT", "Latest-Slot (K=1)")
 ]
 rows_ovl = [["Policy (LONG_RAW, N=1,000)", "100% Crit", "150% Crit", "200% Crit", "400% Crit", "400% Drop", "400% Late (served)", "400% AvgLat (ms)"]]
 for pkey, plbl in EXT_POLS:
     vals = []
     for L in [100, 150, 200, 400]:
-        g = ex[(ex["mode"] == "LONG_RAW") & (ex["load"] == L) & (ex["policy"] == pkey)]
+        g = ex[(ex["mode"] == "LONG_RAW") & (ex["seed"] <= 100) & (ex["load"] == L) & (ex["policy"] == pkey)]
         vals.append(float((g.crit_miss / g.crit_n).mean()))
-    g4 = ex[(ex["mode"] == "LONG_RAW") & (ex["load"] == 400) & (ex["policy"] == pkey)]
+    g4 = ex[(ex["mode"] == "LONG_RAW") & (ex["seed"] <= 100) & (ex["load"] == 400) & (ex["policy"] == pkey)]
     dr4 = float((g4.crit_drop / g4.crit_n).mean())
     served4 = (g4.crit_n - g4.crit_drop).replace(0, np.nan)
     ls4 = float(((g4.crit_miss - g4.crit_drop) / served4).mean())
@@ -284,23 +295,80 @@ for pkey, plbl in EXT_POLS:
     ])
 out["t_overload_baselines"] = rows_ovl
 
-rows_caud = [["Coalescing Variant (N=1,000, 400%)", "Load Index", "Mean Crit N", "Crit DL (ms)", "FIFO", "EDF", "Safety-Aware", "Zone-FIFO", "Zone-LIFO", "Drop-Expired"]]
+rows_caud = [["Coalescing Variant (N=1,000, 400%)", "Load Index", "Mean Crit N", "Crit DL (ms)", "FIFO", "EDF", "Safety-Aware", "Zone-FIFO", "P-Zone", "Zone-LIFO", "Drop-Expired"]]
 for mkey, mlbl, mdl in [
     ("LONG_RAW",      "Raw (no coalescing)",                "40.0"),
     ("LONG_COAL",     "Gap-chained <=25 ms (DL refreshed)", f"{aud.gap_mean_dl100.mean():.1f} (max {int(aud.gap_max_dl100.max())})"),
     ("LONG_REFRAC25", "Bounded 25 ms (1st-frame, strict DL)", "40.0 (strict)"),
     ("LONG_LATEST25", "Bounded 25 ms (latest, strict DL)",  "40.0 (strict)"),
 ]:
-    g = ex[(ex["mode"] == mkey) & (ex["load"] == 400)]
+    g = ex[(ex["mode"] == mkey) & (ex["seed"] <= 100) & (ex["load"] == 400)]
     g0 = g[g["policy"] == "FIFO"]
     mc = float(g0.crit_n.mean())
     hz = float(g0.rho.mean())
     ps = [float((g[g["policy"] == pk].crit_miss / g[g["policy"] == pk].crit_n).mean())
-          for pk in ["FIFO", "EDF", "SAFETY-AWARE", "ZONE-FIFO", "ZONE-LIFO", "DROP-EXPIRED"]]
+          for pk in ["FIFO", "EDF", "SAFETY-AWARE", "ZONE-FIFO", "P-ZONE-FIFO", "ZONE-LIFO", "DROP-EXPIRED"]]
     rows_caud.append([mlbl, f"{hz:.2f}", f"{mc:.1f}", mdl] + [f"{v:.3f}" for v in ps])
 out["t_coalesce_compare"] = rows_caud
 out["coalesce_audit_stats"] = {k: float(aud[k].mean()) for k in aud.columns if k != "seed"}
 out["coalesce_audit_max"] = {k: int(aud[k].max()) for k in ["gap_max_span", "gap_max_dl100", "latest_max_hold", "wc_esc_25ms"]}
+
+# 11b. Episode-Level Critical Safety Metrics (400% load, 100 seeds)
+ep100 = epm[epm["seed"] <= 100]
+EP_POLS = [
+    ("FIFO", "FIFO"), ("FIXED-SENSOR", "Fixed (sensor)"), ("EDF", "EDF"),
+    ("ZONE-FIFO", "Zone-FIFO"), ("P-ZONE-FIFO", "Preemptive zone"), ("SAFETY-AWARE", "Safety-aware"),
+    ("ZONE-LIFO", "Zone-LIFO"), ("GLOBAL-LIFO", "Global-LIFO"), ("DROP-EXPIRED", "Drop-Expired"),
+    ("BOUNDED-Q4", "Bounded-Q4 (K=4)"), ("LATEST-SLOT", "Latest-Slot (K=1)")
+]
+rows_ep = [["Policy (N=1,000, 400%)", "RAW Cov.", "RAW <=40 ms (T0)", "RAW Delay (ms)", "REFRAC25 Cov.", "REFRAC25 Delay", "LATEST25 Cov.", "LATEST25 Delay"]]
+for pkey, plbl in EP_POLS:
+    def _ep_vals(mk):
+        ps = ep100[(ep100["mode"] == mk) & (ep100["load"] == 400) & (ep100["policy"] == pkey)]
+        tot = ps["ep_total"].sum()
+        cov = ps["ep_covered"].sum()
+        w40 = ps["ep_within40_t0"].sum()
+        dly = ps["ep_delay_sum"].sum() / max(1, cov)
+        return cov / tot, w40 / tot, dly
+    rc, rw, rd = _ep_vals("LONG_RAW")
+    fc, _, fdly = _ep_vals("LONG_REFRAC25")
+    lc, _, ldly = _ep_vals("LONG_LATEST25")
+    rows_ep.append([plbl, f"{rc:.3f}", f"{rw:.3f}", f"{rd:.1f}", f"{fc:.3f}", f"{fdly:.1f}", f"{lc:.3f}", f"{ldly:.1f}"])
+out["t_episode_metrics"] = rows_ep
+
+# 11c. Episode-clustered standing recall stats
+st_stats = {}
+for sp in ["design", "holdout"]:
+    sub = sep[sep["split"] == sp]
+    m_e, ci_e = mci(sub["ep_recall"])
+    st_stats[sp] = {
+        "n_ep": int(len(sub)), "frames": int(sub["ep_len"].sum()), "tp": int(sub["ep_tp"].sum()),
+        "pooled_rec": float(sub["ep_tp"].sum() / sub["ep_len"].sum()),
+        "ep_mean": m_e, "se": float(sub["ep_recall"].std(ddof=1) / np.sqrt(len(sub))), "ci95": ci_e,
+    }
+out["standing_episodes"] = st_stats
+
+# 11d. Additional paired Wilcoxon contrasts (95% CIs)
+def _paired(m1, p1, m2, p2, L, metric="cr"):
+    a = ex[(ex["mode"] == m1) & (ex["seed"] <= 100) & (ex["load"] == L) & (ex["policy"] == p1)].set_index("seed")
+    b = ex[(ex["mode"] == m2) & (ex["seed"] <= 100) & (ex["load"] == L) & (ex["policy"] == p2)].set_index("seed")
+    va = a["crit_miss"] / a["crit_n"] if metric == "cr" else a["warn_miss"] / a["warn_n"]
+    vb = b["crit_miss"] / b["crit_n"] if metric == "cr" else b["warn_miss"] / b["warn_n"]
+    diff = va - vb
+    m_d, ci_d = mci(diff)
+    pv = 1.0 if diff.abs().sum() == 0 else float(stats.wilcoxon(va, vb).pvalue)
+    return {"m1": float(va.mean()), "m2": float(vb.mean()), "diff": m_d, "ci95": ci_d, "p": pv}
+
+out["paired_new"] = {
+    "zf_vs_edf_100": _paired("LONG_RAW", "ZONE-FIFO", "LONG_RAW", "EDF", 100),
+    "zlifo_vs_sa_400": _paired("LONG_RAW", "ZONE-LIFO", "LONG_RAW", "SAFETY-AWARE", 400),
+    "drop_vs_sa_400": _paired("LONG_RAW", "DROP-EXPIRED", "LONG_RAW", "SAFETY-AWARE", 400),
+    "bq4_vs_sa_400": _paired("LONG_RAW", "BOUNDED-Q4", "LONG_RAW", "SAFETY-AWARE", 400),
+    "drop_vs_zlifo_400": _paired("LONG_RAW", "DROP-EXPIRED", "LONG_RAW", "ZONE-LIFO", 400),
+    "refrac_vs_raw_zf_400": _paired("LONG_REFRAC25", "ZONE-FIFO", "LONG_RAW", "ZONE-FIFO", 400),
+    "aging_vs_zf_warn_150": _paired("LONG_RAW", "SA-AGING-ONLY", "LONG_RAW", "ZONE-FIFO", 150, "wr"),
+    "aging_vs_zf_warn_refrac_400": _paired("LONG_REFRAC25", "SA-AGING-ONLY", "LONG_REFRAC25", "ZONE-FIFO", 400, "wr"),
+}
 
 # 12. Per-event gem5 WCET logs
 wcet_out = {}

@@ -1,4 +1,4 @@
-Generated tables.json cleanly. Keys: ['t_crit_long', 't_crit_raw40', 't_long100', 't_long400', 't_raw100', 't_raw400', 't_feas_all', 't_coal', 't_det', 't_sens', 't_roc40', 't_2024_100', 't_2024_400', 't_2024_coal400', 't_cpu50']
+Generated tables.json cleanly. Keys: ['t_crit_long', 't_crit_raw40', 't_long100', 't_long400', 't_raw100', 't_raw400', 't_feas_all', 't_coal', 't_det', 't_sens', 't_roc40', 't_2024_100', 't_2024_400', 't_2024_coal400', 't_cpu50', 't_fusion_split', 'mc_holdout', 't_overload_baselines', 't_coalesce_compare', 'coalesce_audit_stats', 'coalesce_audit_max', 't_episode_metrics', 'standing_episodes', 'paired_new']
 LONG_RAW 100% rho=0.758, 400% rho=3.031 | COAL_40 100% rho=0.295, 400% rho=1.185 | LONG_COAL 400% rho=1.116
 prof_timing: SINGLE_SA=333285 cyc (333.285 us, 8332.1 cyc/evt), TOTAL=479945
 prof_minor: SINGLE_SA=146712 cyc (146.712 us, 3667.8 cyc/evt), TOTAL=225231

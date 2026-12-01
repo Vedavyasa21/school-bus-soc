@@ -328,8 +328,9 @@ save(fig, "fig_latency40.png")
 # Seed 2024 Overload Summary (RAW vs 25 ms Coalesced) & gem5 Config
 # ---------------------------------------------------------------------------
 sw_all = pd.read_csv(R + "sweep_all.csv")
+ex_all = pd.read_csv(R + "sweep_ext.csv")
 s24_r = sw_all[(sw_all["mode"] == "RAW_40") & (sw_all["seed"] == 2024)]
-s24_c = sw_all[(sw_all["mode"] == "COAL_40") & (sw_all["seed"] == 2024)]
+s24_c = ex_all[(ex_all["mode"] == "COAL_40_REFRAC") & (ex_all["seed"] == 2024)]
 fig, (b1, b2) = plt.subplots(1, 2, figsize=(7.4, 3.0), gridspec_kw={"width_ratios": [1.35, 1.0]})
 pol_list = ["FIFO", "FIXED-SENSOR", "SAFETY-AWARE", "ZONE-FIFO", "P-EDF"]
 pol_labs = ["FIFO", "Fixed", "Safety-\nAware", "Zone-\nFIFO", "P-EDF"]
@@ -342,7 +343,7 @@ xi = np.arange(len(pol_list))
 w = 0.28
 r1 = b1.bar(xi - w, crit400, w, color="#C0392B", edgecolor="#222", lw=0.5, label=f"Raw critical (of {crit_n_24})")
 r2 = b1.bar(xi,     warn400, w, color="#E08A2B", edgecolor="#222", lw=0.5, label=f"Raw warning (of {warn_n_24})")
-r3 = b1.bar(xi + w, coal400, w, color="#2E8B57", edgecolor="#222", lw=0.5, label="Coalesced critical (0/3)")
+r3 = b1.bar(xi + w, coal400, w, color="#2E8B57", edgecolor="#222", lw=0.5, label="Strict 25 ms coal. crit (of 6)")
 for bar in list(r1) + list(r2) + list(r3):
     h = bar.get_height()
     b1.text(bar.get_x() + bar.get_width()/2, h + 0.3, f"{int(h)}", ha="center", va="bottom", fontsize=6.8)
@@ -388,7 +389,7 @@ save(fig, "fig_seed2024_summary.png")
 # Steady-State LONG_RAW (N=1,000) Critical Miss Curve + Coalescing/Ablation
 # ---------------------------------------------------------------------------
 d_lr = sw_all[(sw_all["mode"] == "LONG_RAW") & (sw_all["seed"] != 2024)].copy()
-d_lc = sw_all[(sw_all["mode"] == "LONG_COAL") & (sw_all["seed"] != 2024)].copy()
+d_lc = ex_all[(ex_all["mode"] == "LONG_REFRAC25") & (ex_all["seed"] <= 100)].copy()
 for dd in (d_lr, d_lc):
     dd["cr"] = dd.crit_miss / dd.crit_n.replace(0, np.nan)
     dd["wr"] = dd.warn_miss / dd.warn_n.replace(0, np.nan)
@@ -418,24 +419,24 @@ c1.set_ylim(-0.02, 1.05)
 c1.tick_params(labelsize=7.5); c1.grid(True, ls=":", alpha=0.35)
 c1.legend(fontsize=6.4, frameon=True, facecolor="white", edgecolor="#DDD", framealpha=0.92, loc="lower right", ncol=1)
 
-# Panel (b): 25 ms Coalesced LONG_COAL at 50..400% + CPU50 reference
+# Panel (b): Strict-40 ms 25 ms Coalescing LONG_REFRAC25 at 50..400%
 for pol, lab, col in [
-    ("FIFO", "FIFO (coalesced)", COL["FIFO"]),
-    ("EDF", "EDF (coalesced)", COL["EDF"]),
-    ("FIXED-SENSOR", "Fixed (coalesced)", COL["FIXED-SENSOR"]),
-    ("SAFETY-AWARE", "Safety-aware (coal.)", COL["SAFETY-AWARE"]),
-    ("ZONE-FIFO", "Zone-FIFO (coal.)", COL["ZONE-FIFO"]),
+    ("FIFO", "FIFO (strict coal.)", COL["FIFO"]),
+    ("EDF", "EDF (strict coal.)", COL["EDF"]),
+    ("FIXED-SENSOR", "Fixed (strict coal.)", COL["FIXED-SENSOR"]),
+    ("SAFETY-AWARE", "Safety-aware (0.0002)", COL["SAFETY-AWARE"]),
+    ("ZONE-FIFO", "Zone-FIFO (0.000)", COL["ZONE-FIFO"]),
 ]:
     g = d_lc[d_lc.policy == pol]
     m = [g[g.load == L].cr.mean() for L in loads]
     c2.plot(loads, m, "-o", ms=2.8, lw=1.35, color=col, label=lab)
 c2.axhline(0.0, color="#2E8B57", ls=":", lw=0.8)
 c2.set_xlabel("Offered arrival scale (% of nominal)", fontsize=8.3)
-c2.set_ylabel("Critical miss ratio (25 ms coalesced)", fontsize=8.3)
-c2.set_title("(b) 25 ms track coalescing (N=1,000 frames)", fontsize=8.3, fontweight="bold")
-c2.set_ylim(-0.03, 0.88)
+c2.set_ylabel("Critical miss ratio (strict 40 ms coal.)", fontsize=8.3)
+c2.set_title("(b) Strict 25 ms refractory coalescing (N=1,000)", fontsize=8.3, fontweight="bold")
+c2.set_ylim(-0.03, 1.03)
 c2.tick_params(labelsize=7.5); c2.grid(True, ls=":", alpha=0.35)
-c2.legend(fontsize=6.6, frameon=False, loc="upper left")
+c2.legend(fontsize=6.4, frameon=True, facecolor="white", edgecolor="#DDD", framealpha=0.92, loc="upper left")
 for a in (c1, c2):
     for sp in ("top", "right"): a.spines[sp].set_visible(False)
 fig.tight_layout()
@@ -537,16 +538,17 @@ save(fig, "fig_gem5_profile.png")
 # Overload Baselines (LIFO / Drop-Expired / Bounded-Q4) & Coalescing Variants
 # ---------------------------------------------------------------------------
 ex = pd.read_csv(R + "sweep_ext.csv")
+ex = ex[ex["seed"] <= 100].copy()
 ex["cr"] = ex.crit_miss / ex.crit_n
-fig, (o1, o2) = plt.subplots(1, 2, figsize=(7.4, 3.15), gridspec_kw={"width_ratios": [1.18, 1.0]})
+fig, (o1, o2) = plt.subplots(1, 2, figsize=(7.4, 3.15), gridspec_kw={"width_ratios": [1.15, 1.05]})
 ovl_styles = [
     ("FIFO",         "#3B69A8", "-",  "FIFO"),
     ("ZONE-FIFO",    "#D9822B", "--", "Zone-FIFO"),
-    ("SAFETY-AWARE", "#2E8B57", "-",  "Safety-aware (risk)"),
+    ("SAFETY-AWARE", "#2E8B57", "-",  "SA (risk)"),
     ("GLOBAL-LIFO",  "#8E44AD", "-.", "Global-LIFO"),
     ("ZONE-LIFO",    "#16A085", "-",  "Zone-LIFO"),
-    ("DROP-EXPIRED", "#C0392B", "-",  "Drop-Expired (incl. drops)"),
-    ("BOUNDED-Q4",   "#4A4A4A", ":",  "Bounded-Q4 (incl. evict)"),
+    ("DROP-EXPIRED", "#C0392B", "-",  "Drop-Exp. (+drop)"),
+    ("BOUNDED-Q4",   "#4A4A4A", ":",  "Bounded-Q4 (+evict)"),
 ]
 lr_ex = ex[ex["mode"] == "LONG_RAW"]
 loads_ex = sorted(lr_ex.load.unique())
@@ -558,16 +560,16 @@ o1.set_xlabel("Offered arrival scale (% of nominal)", fontsize=8.2)
 o1.set_ylabel("Total critical miss + drop ratio", fontsize=8.2)
 o1.set_title("(a) Raw overload baselines (N=1,000, 100 seeds)", fontsize=8.3, fontweight="bold")
 o1.set_ylim(-0.02, 1.05); o1.tick_params(labelsize=7.4); o1.grid(True, ls=":", alpha=0.35)
-o1.legend(fontsize=6.1, frameon=True, facecolor="white", edgecolor="#DDD", loc="lower right", framealpha=0.94)
+o1.legend(fontsize=5.2, frameon=True, facecolor="white", edgecolor="#DDD", loc="lower right", ncol=2, columnspacing=0.6, handletextpad=0.3, handlelength=1.4, borderpad=0.3, framealpha=0.96)
 
 cmodes = ["LONG_RAW", "LONG_COAL", "LONG_REFRAC25", "LONG_LATEST25"]
 cm_lbls = ["Raw\n(40 ms)", "Gap-Chain\n(DL ext.)", "Refrac-25\n(strict 40)", "Latest-25\n(strict 40)"]
 cpols = [("FIFO", "#3B69A8", "FIFO"), ("EDF", "#7D3C98", "EDF"), ("SAFETY-AWARE", "#2E8B57", "Safety-aware"),
-         ("ZONE-FIFO", "#D9822B", "Zone-FIFO"), ("DROP-EXPIRED", "#C0392B", "Drop-Expired")]
-xc = np.arange(len(cmodes)); wc = 0.155
+         ("ZONE-FIFO", "#D9822B", "Zone-FIFO"), ("P-ZONE-FIFO", "#16A085", "P-Zone"), ("DROP-EXPIRED", "#C0392B", "Drop-Expired")]
+xc = np.arange(len(cmodes)); wc = 0.132
 for j, (pk, col, lbl) in enumerate(cpols):
     vals = [ex[(ex["mode"] == mk) & (ex["load"] == 400) & (ex["policy"] == pk)].cr.mean() for mk in cmodes]
-    o2.bar(xc + (j - 2) * wc, vals, wc, color=col, edgecolor="#222", lw=0.45, label=lbl)
+    o2.bar(xc + (j - 2.5) * wc, vals, wc, color=col, edgecolor="#222", lw=0.42, label=lbl)
 o2.set_xticks(xc); o2.set_xticklabels(cm_lbls, fontsize=7.0)
 o2.set_ylabel("400% critical miss + drop ratio", fontsize=8.2)
 o2.set_title("(b) Coalescing semantics at 400% load", fontsize=8.3, fontweight="bold")
@@ -605,10 +607,10 @@ for off, wd, col, lbl in [(-w/2, wt, "#3B69A8", "TimingSimpleCPU @ 50 MHz × 1.5
     ax.bar(pos, p95s, w, color=col, edgecolor="#222", lw=0.5, alpha=0.82, label=lbl + " (p95 bar)")
     ax.vlines(pos, mins, maxs, color="#111", lw=1.15)
     ax.scatter(pos, p50s, color="#FFF", edgecolors="#111", s=20, zorder=5, label="_nolegend_")
-    ax.scatter(pos, maxs, color="#C0392B", marker="^", s=26, zorder=6, label="Cold-cache max WCET" if off < 0 else "_nolegend_")
+    ax.scatter(pos, maxs, color="#C0392B", marker="^", s=26, zorder=6, label="Max observed (cold-cache)" if off < 0 else "_nolegend_")
 ax.set_xticks(xc); ax.set_xticklabels(clbls, fontsize=7.6)
 ax.set_ylabel("Scaled execution time (\u00b5s @ 50 MHz \u00d7 1.5)", fontsize=8.1)
-ax.set_title("Per-event RISC-V compute distribution across n = 40 frames (min, median, p95, cold-cache max)", fontsize=8.4, fontweight="bold")
+ax.set_title("Per-event RISC-V compute distribution across n = 40 frames (min, median, p95, max observed)", fontsize=8.3, fontweight="bold")
 ax.set_ylim(0, 650); ax.tick_params(labelsize=7.5); ax.grid(axis="y", ls=":", alpha=0.35); ax.set_axisbelow(True)
 ax.legend(fontsize=6.8, frameon=False, loc="upper left")
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)

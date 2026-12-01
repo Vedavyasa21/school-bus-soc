@@ -221,5 +221,44 @@ int main(void)
         fclose(f_mcho);
     }
     fclose(f_mc);
+
+    /* 4. Episode-clustered standing recall for Design (1..100) and Hold-out (101..200) */
+    {
+        FILE *f_ep = fopen("results/standing_episodes.csv", "w");
+        int split_idx;
+        fprintf(f_ep, "split,seed,ep_len,ep_tp,ep_recall\n");
+        for (split_idx = 0; split_idx < 2; split_idx++) {
+            unsigned s_lo = split_idx ? 101u : 1u;
+            unsigned s_hi = split_idx ? 200u : 100u;
+            const char *sname = split_idx ? "holdout" : "design";
+            unsigned s;
+            for (s = s_lo; s <= s_hi; s++) {
+                int n, i, cur_len = 0, cur_tp = 0, in_st = 0;
+                sensor_init(s);
+                n = sensor_generate_frames(fr, 40);
+                for (i = 0; i < n; i++) {
+                    FusionResult r;
+                    uint8_t both_close, pred;
+                    fusion_process_weighted(&fr[i], &r, 35, 25, 40);
+                    both_close = (uint8_t)(fr[i].ultrasonic_cm != US_INVALID &&
+                                           fr[i].ultrasonic_cm < US_MAX_RANGE_CM &&
+                                           fr[i].proximity_cm < PROX_MAX_RANGE_CM &&
+                                           r.est_distance_cm <= FUSION_BOTH_CLOSE_CM);
+                    pred = (uint8_t)(r.confidence >= FUSION_PRESENT_CONF &&
+                                     (r.motion_score >= FUSION_MIN_MOTION_SCORE || both_close));
+                    if (fr[i].scene == SCENE_CHILD_STANDING) {
+                        in_st = 1; cur_len++; if (pred) cur_tp++;
+                    } else if (in_st) {
+                        fprintf(f_ep, "%s,%u,%d,%d,%.4f\n", sname, s, cur_len, cur_tp, (double)cur_tp / cur_len);
+                        in_st = 0; cur_len = 0; cur_tp = 0;
+                    }
+                }
+                if (in_st) {
+                    fprintf(f_ep, "%s,%u,%d,%d,%.4f\n", sname, s, cur_len, cur_tp, (double)cur_tp / cur_len);
+                }
+            }
+        }
+        fclose(f_ep);
+    }
     return 0;
 }
