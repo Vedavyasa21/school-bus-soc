@@ -78,7 +78,7 @@ for key, L in [("t_long100", 100), ("t_long400", 400), ("t_raw100", 100), ("t_ra
     out[key] = rows
 
 # 3. 13-load Feasibility Comparison (LONG_RAW vs LONG_COAL vs RAW_40)
-rows_feas = [["Load", "RAW_40 rho", "RAW_40 P-EDF feas", "LONG_RAW rho", "LONG_RAW P-EDF feas", "LONG_COAL rho", "LONG_COAL SA noCrit", "LONG_COAL P-EDF feas"]]
+rows_feas = [["Load", "RAW_40 ρ", "RAW_40 P-EDF feas", "LONG_RAW ρ", "LONG_RAW P-EDF feas", "LONG_COAL ρ", "LONG_COAL SA noCrit", "LONG_COAL P-EDF feas"]]
 for L in sorted(d_long.load.unique()):
     pe_r = d_raw40[(d_raw40.policy == "P-EDF") & (d_raw40.load == L)]
     pe_l = d_long[(d_long.policy == "P-EDF") & (d_long.load == L)]
@@ -213,8 +213,15 @@ for mode_key, src in [("LONG_RAW", d_long), ("RAW_40", d_raw40)]:
             y = src[(src.load == L) & (src.policy == p2)].set_index("seed").cr
             k = x.dropna().index.intersection(y.dropna().index)
             diff = x[k] - y[k]
+            m_d, ci_d = mci(diff)
             pval = 1.0 if diff.abs().sum() == 0 else float(stats.wilcoxon(x[k], y[k]).pvalue)
-            raw_rows.append({"load": int(L), "p1": p1, "p2": p2, "diff": float(diff.mean()), "raw_p": pval})
+            raw_rows.append({
+                "load": int(L), "p1": p1, "p2": p2,
+                "diff": m_d, "ci95": ci_d,
+                "med_diff": float(diff.median()),
+                "n_nonzero": int((diff != 0).sum()),
+                "raw_p": pval,
+            })
     order = np.argsort([r["raw_p"] for r in raw_rows])
     prev = 0.0
     m_tot = len(raw_rows)
@@ -223,6 +230,96 @@ for mode_key, src in [("LONG_RAW", d_long), ("RAW_40", d_raw40)]:
         prev = max(prev, val)
         raw_rows[idx]["holm_p"] = prev
     holm_out[mode_key] = raw_rows
+
+# 10. Design + Hold-Out Fusion (with F2)
+fd = pd.read_csv(os.path.join(R, "fusion_roc.csv"))
+fd["f2"] = 5 * fd.tp / (5 * fd.tp + 4 * fd.fn + fd.fp)
+fh = pd.read_csv(os.path.join(R, "fusion_holdout.csv"))
+mcho = pd.read_csv(os.path.join(R, "sensitivity_mc_holdout.csv"))
+rows_fsplit = [["Fusion Rule (T = 40 unless noted)", "Split", "Prec.", "Rec.", "FPR", "F1", "F2", "FP (int.)", "Stand. Rec."]]
+for rname, th in [
+    ("Weighted+both_close", 40), ("Weighted-motion-only", 40), ("2-of-3 voting", 40),
+    ("Max-of-sensors", 40), ("Max-of-sensors", 55), ("AND-fusion", 40)
+]:
+    for sname, df_s in [("Design (1-100)", fd), ("Hold-out (101-200)", fh)]:
+        r = df_s[(df_s.rule == rname) & (df_s.threshold == th)].iloc[0]
+        lbl = f"{rname} (T={th})" if th != 40 else rname
+        rows_fsplit.append([
+            lbl, sname, f"{r.precision:.3f}", f"{r.recall:.3f}", f"{r.fpr:.3f}",
+            f"{r.f1:.3f}", f"{r.f2:.3f}", f"{int(r.fp)} ({int(r.fp_interior)})", f"{r.standing_recall:.3f}"
+        ])
+out["t_fusion_split"] = rows_fsplit
+out["mc_holdout"] = {
+    "prec_m": float(mcho.precision.mean()), "prec_sd": float(mcho.precision.std(ddof=1)),
+    "rec_m": float(mcho.recall.mean()),    "rec_sd": float(mcho.recall.std(ddof=1)),
+    "acc_m": float(mcho.accuracy.mean()),  "acc_sd": float(mcho.accuracy.std(ddof=1)),
+    "f1_m": float(mcho.f1.mean()),         "f1_sd": float(mcho.f1.std(ddof=1)),
+    "f1_min": float(mcho.f1.min()),        "f1_max": float(mcho.f1.max()),
+    "f2_m": float(mcho.f2.mean()),         "f2_sd": float(mcho.f2.std(ddof=1)),
+}
+
+# 11. Extended Overload Baselines (sweep_ext.csv) & Coalescing Audit (coalesce_audit.csv)
+ex = pd.read_csv(os.path.join(R, "sweep_ext.csv"))
+aud = pd.read_csv(os.path.join(R, "coalesce_audit.csv"))
+EXT_POLS = [
+    ("FIFO", "FIFO"), ("FIXED-SENSOR", "Fixed (sensor)"), ("EDF", "EDF"),
+    ("ZONE-FIFO", "Zone-FIFO"), ("SA-RISK-ONLY", "SA (risk only)"), ("SAFETY-AWARE", "Safety-aware"),
+    ("P-ZONE-FIFO", "Preemptive zone"), ("ZONE-LIFO", "Zone-LIFO"), ("GLOBAL-LIFO", "Global-LIFO"),
+    ("DROP-EXPIRED", "Drop-Expired"), ("BOUNDED-Q4", "Bounded-Q4 (K=4)"), ("LATEST-SLOT", "Latest-Slot (K=1)")
+]
+rows_ovl = [["Policy (LONG_RAW, N=1,000)", "100% Crit", "150% Crit", "200% Crit", "400% Crit", "400% Drop", "400% Late (served)", "400% AvgLat (ms)"]]
+for pkey, plbl in EXT_POLS:
+    vals = []
+    for L in [100, 150, 200, 400]:
+        g = ex[(ex["mode"] == "LONG_RAW") & (ex["load"] == L) & (ex["policy"] == pkey)]
+        vals.append(float((g.crit_miss / g.crit_n).mean()))
+    g4 = ex[(ex["mode"] == "LONG_RAW") & (ex["load"] == 400) & (ex["policy"] == pkey)]
+    dr4 = float((g4.crit_drop / g4.crit_n).mean())
+    served4 = (g4.crit_n - g4.crit_drop).replace(0, np.nan)
+    ls4 = float(((g4.crit_miss - g4.crit_drop) / served4).mean())
+    ca4 = float((g4.crit_sum / served4).mean())
+    rows_ovl.append([
+        plbl, f"{vals[0]:.3f}", f"{vals[1]:.3f}", f"{vals[2]:.3f}",
+        f"{vals[3]:.3f}", f"{dr4:.3f}", f"{ls4:.3f}", f"{ca4:.1f}"
+    ])
+out["t_overload_baselines"] = rows_ovl
+
+rows_caud = [["Coalescing Variant (N=1,000, 400%)", "Load Index", "Mean Crit N", "Crit DL (ms)", "FIFO", "EDF", "Safety-Aware", "Zone-FIFO", "Zone-LIFO", "Drop-Expired"]]
+for mkey, mlbl, mdl in [
+    ("LONG_RAW",      "Raw (no coalescing)",                "40.0"),
+    ("LONG_COAL",     "Gap-chained <=25 ms (DL refreshed)", f"{aud.gap_mean_dl100.mean():.1f} (max {int(aud.gap_max_dl100.max())})"),
+    ("LONG_REFRAC25", "Bounded 25 ms (1st-frame, strict DL)", "40.0 (strict)"),
+    ("LONG_LATEST25", "Bounded 25 ms (latest, strict DL)",  "40.0 (strict)"),
+]:
+    g = ex[(ex["mode"] == mkey) & (ex["load"] == 400)]
+    g0 = g[g["policy"] == "FIFO"]
+    mc = float(g0.crit_n.mean())
+    hz = float(g0.rho.mean())
+    ps = [float((g[g["policy"] == pk].crit_miss / g[g["policy"] == pk].crit_n).mean())
+          for pk in ["FIFO", "EDF", "SAFETY-AWARE", "ZONE-FIFO", "ZONE-LIFO", "DROP-EXPIRED"]]
+    rows_caud.append([mlbl, f"{hz:.2f}", f"{mc:.1f}", mdl] + [f"{v:.3f}" for v in ps])
+out["t_coalesce_compare"] = rows_caud
+out["coalesce_audit_stats"] = {k: float(aud[k].mean()) for k in aud.columns if k != "seed"}
+out["coalesce_audit_max"] = {k: int(aud[k].max()) for k in ["gap_max_span", "gap_max_dl100", "latest_max_hold", "wc_esc_25ms"]}
+
+# 12. Per-event gem5 WCET logs
+wcet_out = {}
+for wname in ["wcet_timing", "wcet_minor"]:
+    wlog = open(os.path.join(GEM5_R, f"{wname}_run.log"), encoding="utf-8", errors="ignore").read()
+    wstages = {}
+    for sname in ["SensorFusion", "DangerDetect", "CoreNoSnprintf", "WarningGen", "SingleEventFull"]:
+        m = re.search(
+            rf"^{sname}\s+min=\s*(\d+)\s+p50=\s*(\d+)\s+p95=\s*(\d+)\s+max=\s*(\d+)\s+mean=\s*([0-9.]+).*?mean=\s*([0-9.]+)\s+p95=\s*([0-9.]+)\s+max=\s*([0-9.]+)",
+            wlog, re.M
+        )
+        if m:
+            wstages[sname] = {
+                "min": int(m.group(1)), "p50": int(m.group(2)), "p95": int(m.group(3)),
+                "max": int(m.group(4)), "mean": float(m.group(5)),
+                "us50_mean": float(m.group(6)), "us50_p95": float(m.group(7)), "us50_max": float(m.group(8)),
+            }
+    wcet_out[wname] = wstages
+gem5_info["wcet"] = wcet_out
 
 out_path = os.path.join(BASE, "tables.json")
 with open(out_path, "w", encoding="utf-8") as f:

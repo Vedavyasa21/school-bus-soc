@@ -26,16 +26,17 @@ static uint32_t mc_rand(void)
     return x;
 }
 
-static void eval_rule(int mode, int thresh, int w_us, int w_pr, int w_mo, int allow_stat,
-                      unsigned *out_tp, unsigned *out_fp, unsigned *out_fp_int,
-                      unsigned *out_fn, unsigned *out_tn,
-                      unsigned *out_st_tp, unsigned *out_st_fn)
+static void eval_rule_range(unsigned s_lo, unsigned s_hi,
+                            int mode, int thresh, int w_us, int w_pr, int w_mo, int allow_stat,
+                            unsigned *out_tp, unsigned *out_fp, unsigned *out_fp_int,
+                            unsigned *out_fn, unsigned *out_tn,
+                            unsigned *out_st_tp, unsigned *out_st_fn)
 {
     unsigned tp = 0, fp = 0, fp_int = 0, fn = 0, tn = 0, st_tp = 0, st_fn = 0;
     unsigned s;
     int i;
 
-    for (s = 1; s <= 100u; s++) {
+    for (s = s_lo; s <= s_hi; s++) {
         int n;
         sensor_init(s);
         n = sensor_generate_frames(fr, 40);
@@ -117,8 +118,8 @@ int main(void)
         const Config *c = &cfgs[ci];
         unsigned tp, fp, fpi, fn, tn, stp, sfn;
         double prec, rec, acc, f1;
-        eval_rule(0, FUSION_PRESENT_CONF, c->w_us, c->w_pr, c->w_mo, c->allow_stationary,
-                  &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
+        eval_rule_range(1u, 100u, 0, FUSION_PRESENT_CONF, c->w_us, c->w_pr, c->w_mo, c->allow_stationary,
+                        &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
         prec = (double)tp / (double)(tp + fp);
         rec  = (double)tp / (double)(tp + fn);
         acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
@@ -128,44 +129,96 @@ int main(void)
                tp, fp, fpi, fn, tn, prec, rec, acc, f1, stp, sfn);
     }
 
-    /* 2. Fusion rule baselines & ROC threshold sweep -> results/fusion_roc.csv */
+    /* 1b. Hold-out set (unseen seeds 101..200, 4,000 frames) -> results/sensitivity_holdout.csv */
+    {
+        FILE *f_sho = fopen("results/sensitivity_holdout.csv", "w");
+        fprintf(f_sho, "config,w_us,w_pr,w_mo,both_close,tp,fp,fp_interior,fn,tn,precision,recall,accuracy,f1,f2,standing_tp,standing_fn\n");
+        for (ci = 0; ci < ncfg; ci++) {
+            const Config *c = &cfgs[ci];
+            unsigned tp, fp, fpi, fn, tn, stp, sfn;
+            double prec, rec, acc, f1, f2;
+            eval_rule_range(101u, 200u, 0, FUSION_PRESENT_CONF, c->w_us, c->w_pr, c->w_mo, c->allow_stationary,
+                            &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
+            prec = (double)tp / (double)(tp + fp);
+            rec  = (double)tp / (double)(tp + fn);
+            acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
+            f1   = (2.0 * prec * rec) / (prec + rec);
+            f2   = (5.0 * prec * rec) / (4.0 * prec + rec);
+            fprintf(f_sho, "\"%s\",%d,%d,%d,%d,%u,%u,%u,%u,%u,%.4f,%.4f,%.4f,%.4f,%.4f,%u,%u\n",
+                    c->label, c->w_us, c->w_pr, c->w_mo, c->allow_stationary,
+                    tp, fp, fpi, fn, tn, prec, rec, acc, f1, f2, stp, sfn);
+        }
+        fclose(f_sho);
+    }
+
+    /* 2. Fusion rule baselines & ROC threshold sweep -> results/fusion_roc.csv & holdout */
     f_roc = fopen("results/fusion_roc.csv", "w");
     fprintf(f_roc, "rule,threshold,tp,fp,fp_interior,fn,tn,precision,recall,fpr,accuracy,f1,standing_recall\n");
-    for (ci = 0; ci < 5; ci++) {
-        int mode = (ci == 4) ? 0 : ci;
-        int astat = (ci == 4) ? 0 : 1;
-        for (k = 0; k < (int)(sizeof(threshs)/sizeof(threshs[0])); k++) {
-            unsigned tp, fp, fpi, fn, tn, stp, sfn;
-            double prec, rec, fpr, acc, f1, srec;
-            eval_rule(mode, threshs[k], 35, 25, 40, astat, &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
-            prec = (tp + fp) ? (double)tp / (double)(tp + fp) : 0.0;
-            rec  = (tp + fn) ? (double)tp / (double)(tp + fn) : 0.0;
-            fpr  = (fp + tn) ? (double)fp / (double)(fp + tn) : 0.0;
-            acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
-            f1   = (prec + rec > 0.0) ? (2.0 * prec * rec) / (prec + rec) : 0.0;
-            srec = (stp + sfn) ? (double)stp / (double)(stp + sfn) : 0.0;
-            fprintf(f_roc, "\"%s\",%d,%u,%u,%u,%u,%u,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n",
-                    rule_names[ci], threshs[k], tp, fp, fpi, fn, tn, prec, rec, fpr, acc, f1, srec);
+    {
+        FILE *f_rho = fopen("results/fusion_holdout.csv", "w");
+        fprintf(f_rho, "rule,threshold,tp,fp,fp_interior,fn,tn,precision,recall,fpr,accuracy,f1,f2,standing_recall,standing_tp,standing_fn\n");
+        for (ci = 0; ci < 5; ci++) {
+            int mode = (ci == 4) ? 0 : ci;
+            int astat = (ci == 4) ? 0 : 1;
+            for (k = 0; k < (int)(sizeof(threshs)/sizeof(threshs[0])); k++) {
+                unsigned tp, fp, fpi, fn, tn, stp, sfn;
+                double prec, rec, fpr, acc, f1, f2, srec;
+                eval_rule_range(1u, 100u, mode, threshs[k], 35, 25, 40, astat, &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
+                prec = (tp + fp) ? (double)tp / (double)(tp + fp) : 0.0;
+                rec  = (tp + fn) ? (double)tp / (double)(tp + fn) : 0.0;
+                fpr  = (fp + tn) ? (double)fp / (double)(fp + tn) : 0.0;
+                acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
+                f1   = (prec + rec > 0.0) ? (2.0 * prec * rec) / (prec + rec) : 0.0;
+                srec = (stp + sfn) ? (double)stp / (double)(stp + sfn) : 0.0;
+                fprintf(f_roc, "\"%s\",%d,%u,%u,%u,%u,%u,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n",
+                        rule_names[ci], threshs[k], tp, fp, fpi, fn, tn, prec, rec, fpr, acc, f1, srec);
+
+                eval_rule_range(101u, 200u, mode, threshs[k], 35, 25, 40, astat, &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
+                prec = (tp + fp) ? (double)tp / (double)(tp + fp) : 0.0;
+                rec  = (tp + fn) ? (double)tp / (double)(tp + fn) : 0.0;
+                fpr  = (fp + tn) ? (double)fp / (double)(fp + tn) : 0.0;
+                acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
+                f1   = (prec + rec > 0.0) ? (2.0 * prec * rec) / (prec + rec) : 0.0;
+                f2   = (4.0 * prec + rec > 0.0) ? (5.0 * prec * rec) / (4.0 * prec + rec) : 0.0;
+                srec = (stp + sfn) ? (double)stp / (double)(stp + sfn) : 0.0;
+                fprintf(f_rho, "\"%s\",%d,%u,%u,%u,%u,%u,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%u,%u\n",
+                        rule_names[ci], threshs[k], tp, fp, fpi, fn, tn, prec, rec, fpr, acc, f1, f2, srec, stp, sfn);
+            }
         }
+        fclose(f_rho);
     }
     fclose(f_roc);
 
-    /* 3. 200 simultaneous random (+/-20%) weight draws -> results/sensitivity_mc.csv */
+    /* 3. 200 simultaneous random (+/-20%) weight draws -> results/sensitivity_mc.csv & holdout */
     f_mc = fopen("results/sensitivity_mc.csv", "w");
     fprintf(f_mc, "draw,w_us,w_pr,w_mo,tp,fp,fn,tn,precision,recall,accuracy,f1,standing_tp,standing_fn\n");
-    for (k = 1; k <= 200; k++) {
-        int wu = 28 + (int)(mc_rand() % 15u); /* [28..42] = 35 +/- 20% */
-        int wp = 20 + (int)(mc_rand() % 11u); /* [20..30] = 25 +/- 20% */
-        int wm = 32 + (int)(mc_rand() % 17u); /* [32..48] = 40 +/- 20% */
-        unsigned tp, fp, fpi, fn, tn, stp, sfn;
-        double prec, rec, acc, f1;
-        eval_rule(0, FUSION_PRESENT_CONF, wu, wp, wm, 1, &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
-        prec = (double)tp / (double)(tp + fp);
-        rec  = (double)tp / (double)(tp + fn);
-        acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
-        f1   = (2.0 * prec * rec) / (prec + rec);
-        fprintf(f_mc, "%d,%d,%d,%d,%u,%u,%u,%u,%.4f,%.4f,%.4f,%.4f,%u,%u\n",
-                k, wu, wp, wm, tp, fp, fn, tn, prec, rec, acc, f1, stp, sfn);
+    {
+        FILE *f_mcho = fopen("results/sensitivity_mc_holdout.csv", "w");
+        fprintf(f_mcho, "draw,w_us,w_pr,w_mo,tp,fp,fn,tn,precision,recall,accuracy,f1,f2,standing_tp,standing_fn\n");
+        for (k = 1; k <= 200; k++) {
+            int wu = 28 + (int)(mc_rand() % 15u); /* [28..42] = 35 +/- 20% */
+            int wp = 20 + (int)(mc_rand() % 11u); /* [20..30] = 25 +/- 20% */
+            int wm = 32 + (int)(mc_rand() % 17u); /* [32..48] = 40 +/- 20% */
+            unsigned tp, fp, fpi, fn, tn, stp, sfn;
+            double prec, rec, acc, f1, f2;
+            eval_rule_range(1u, 100u, 0, FUSION_PRESENT_CONF, wu, wp, wm, 1, &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
+            prec = (double)tp / (double)(tp + fp);
+            rec  = (double)tp / (double)(tp + fn);
+            acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
+            f1   = (2.0 * prec * rec) / (prec + rec);
+            fprintf(f_mc, "%d,%d,%d,%d,%u,%u,%u,%u,%.4f,%.4f,%.4f,%.4f,%u,%u\n",
+                    k, wu, wp, wm, tp, fp, fn, tn, prec, rec, acc, f1, stp, sfn);
+
+            eval_rule_range(101u, 200u, 0, FUSION_PRESENT_CONF, wu, wp, wm, 1, &tp, &fp, &fpi, &fn, &tn, &stp, &sfn);
+            prec = (double)tp / (double)(tp + fp);
+            rec  = (double)tp / (double)(tp + fn);
+            acc  = (double)(tp + tn) / (double)(tp + fp + fn + tn);
+            f1   = (2.0 * prec * rec) / (prec + rec);
+            f2   = (5.0 * prec * rec) / (4.0 * prec + rec);
+            fprintf(f_mcho, "%d,%d,%d,%d,%u,%u,%u,%u,%.4f,%.4f,%.4f,%.4f,%.4f,%u,%u\n",
+                    k, wu, wp, wm, tp, fp, fn, tn, prec, rec, acc, f1, f2, stp, sfn);
+        }
+        fclose(f_mcho);
     }
     fclose(f_mc);
     return 0;

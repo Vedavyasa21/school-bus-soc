@@ -1,4 +1,7 @@
-/* dump.c - writes per-frame detection data (100 seeds) and per-event latencies for seed 2024. */
+/* dump.c - writes per-frame detection data (100 seeds), per-event latencies for seed 2024,
+ * and verifies safety invariants P1-P4 via explicit runtime assert() checks.
+ */
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "sensor_input.h"
@@ -16,7 +19,8 @@ int main(int argc, char **argv)
 {
     FILE *f1, *f2;
     unsigned s;
-    int i, p = 0, n = 40;
+    int i, j, k, p = 0, n = 40;
+    unsigned long verified_frames = 0;
     static int lat[6][MAX_EVENTS];
     unsigned loads[2] = { 100, 400 };
     int li;
@@ -33,12 +37,62 @@ int main(int argc, char **argv)
         n = sensor_generate_frames(fr, 40);
         for (i = 0; i < n; i++) {
             SourceTask src;
+            int both_close, v_cms, d_stop, crit_cm, pv;
             fusion_process(&fr[i], &fu[i]);
             danger_classify(&fr[i], &fu[i], &da[i]);
             src = scheduler_source_from_scores(fu[i].us_score, fu[i].prox_score, fu[i].motion_score);
             scheduler_build_event(&ev[i], fr[i].event_id, fr[i].timestamp_ms,
                                   da[i].zone, da[i].risk_score, fu[i].confidence,
                                   fu[i].est_distance_cm, src);
+
+            /* P4: stationary dual-sensor close check & single-sensor motionless suppression */
+            both_close = (fr[i].ultrasonic_cm != US_INVALID &&
+                          fr[i].ultrasonic_cm < US_MAX_RANGE_CM &&
+                          fr[i].proximity_cm < PROX_MAX_RANGE_CM &&
+                          fu[i].est_distance_cm <= FUSION_BOTH_CLOSE_CM);
+            assert(fu[i].child_present ==
+                   (uint8_t)(fu[i].confidence >= FUSION_PRESENT_CONF &&
+                             (fu[i].motion_score >= FUSION_MIN_MOTION_SCORE || both_close)));
+            if (!both_close && fu[i].motion_score < FUSION_MIN_MOTION_SCORE) {
+                assert(fu[i].child_present == 0);
+            }
+
+            /* P3: risk score bounded inside its danger-zone band + exact zone geometry */
+            if (da[i].zone == ZONE_SAFE) {
+                assert(da[i].risk_score <= 34);
+            } else if (da[i].zone == ZONE_WARNING) {
+                assert(da[i].risk_score >= 35 && da[i].risk_score <= 69);
+            } else {
+                assert(da[i].zone == ZONE_CRITICAL);
+                assert(da[i].risk_score >= 70 && da[i].risk_score <= 100);
+            }
+            v_cms = ((int)fr[i].bus_speed_kmh * 1000) / 36;
+            d_stop = (v_cms * 4) / 10 + (v_cms * v_cms) / 1000;
+            crit_cm = CRITICAL_BASE_CM;
+            if (fr[i].door_open || fr[i].bus_speed_kmh > 0) {
+                crit_cm = CRITICAL_BASE_CM + d_stop;
+                if (crit_cm < CRITICAL_DOOR_CM) crit_cm = CRITICAL_DOOR_CM;
+            }
+            if (fu[i].child_present) {
+                if ((int)fu[i].est_distance_cm <= crit_cm) assert(da[i].zone == ZONE_CRITICAL);
+                else if ((int)fu[i].est_distance_cm <= WARNING_ZONE_CM) assert(da[i].zone == ZONE_WARNING);
+                else assert(da[i].zone == ZONE_SAFE);
+            } else {
+                assert(da[i].zone == ZONE_SAFE);
+            }
+
+            /* P1 & P2 priority-key bounds */
+            pv = scheduler_priority_value(SCHED_SAFETY_AWARE, &ev[i], ev[i].arrival_ms);
+            if (da[i].zone == ZONE_CRITICAL) assert(pv >= 2000);
+            else if (da[i].zone == ZONE_WARNING) assert(pv >= 1000 && pv < 2000);
+            else assert(pv >= 0 && pv < 1000);
+            if (da[i].zone == ZONE_SAFE) {
+                int pv_aged = scheduler_priority_value(SCHED_SAFETY_AWARE, &ev[i],
+                                                       ev[i].arrival_ms + 10000u);
+                assert(pv_aged >= 1000 && pv_aged < 2000); /* P2: aged SAFE never reaches CRITICAL */
+            }
+            verified_frames++;
+
             if (seed != 2024u) {
                 fprintf(f1, "%u,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d\n",
                         seed, i, sensor_scene_name(fr[i].scene),
@@ -59,6 +113,19 @@ int main(int argc, char **argv)
                     for (i = 0; i < n; i++) {
                         lat[li * 3 + p][sv[i].event_id] = (int)(sv[i].finish_ms - sv[i].arrival_ms);
                     }
+                    if ((SchedPolicy)p == SCHED_SAFETY_AWARE) {
+                        /* P1 runtime invariant: no ready CRITICAL waits behind non-CRITICAL dispatch */
+                        for (k = 0; k < n; k++) {
+                            if (sv[k].zone < ZONE_CRITICAL) {
+                                for (j = 0; j < n; j++) {
+                                    if (sv[j].zone == ZONE_CRITICAL &&
+                                        sv[j].arrival_ms <= sv[k].start_ms) {
+                                        assert(sv[j].start_ms < sv[k].start_ms);
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             for (i = 0; i < n; i++) {
@@ -75,6 +142,7 @@ int main(int argc, char **argv)
     }
     fclose(f1);
     fclose(f2);
+    fprintf(stderr, "[ASSERT] P1-P4 verified across %lu frames & Safety-Aware schedules.\n", verified_frames);
     (void)p;
     return 0;
 }

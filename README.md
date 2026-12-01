@@ -1,6 +1,6 @@
-# Zone-Priority Event Scheduling for a School Bus Pedestrian Protection Controller
+# Event Coalescing and Zone-Priority Scheduling for a Low-Cost School-Bus Child-Detection Controller
 
-**A Synthetic-Workload Study with RISC-V/gem5 Cycle Profiling**
+**A Simulation and gem5 Profiling Study**
 
 [![Release](https://img.shields.io/badge/release-v1.0--paper-blue)](https://github.com/Vedavyasa21/school-bus-soc/releases/tag/v1.0-paper)
 
@@ -8,43 +8,32 @@
 
 ## Overview
 
-This repository contains the modular five-stage C controller model, gem5 RISC-V platform configuration (`gem5 v25.1.0.1`), single-pipeline and multi-policy per-stage hardware profiler (`rdcycle`/`rdinstret` CSRs + gem5 `m5ops`), 100-seed / 13-load schedulability harness (`N=40` bursts, `N=1,000` steady-state, `25 ms` track coalescing, and `50 MHz` scaled compute-only sweeps), five-rule ROC & 200-draw Monte Carlo fusion sensitivity suite, raw CSV logs, terminal verification captures (`evidence/`), and publication figure/table scripts supporting the paper:
+This repository contains the modular five-stage C controller model, gem5 RISC-V (`rv64gc`) platform configuration (`gem5 v25.1.0.1`), single-pipeline and per-event WCET hardware profilers (`rdcycle`/`rdinstret` CSRs + gem5 `m5ops`), 100-seed / 13-load schedulability harness (`N=40` bursts, `N=1,000` finite long-horizon sweeps across 14 scheduling policies including `ZONE-LIFO`, `GLOBAL-LIFO`, `DROP-EXPIRED`, `BOUNDED-Q4`, and `LATEST-SLOT`), three 25 ms coalescing modes (`LONG_COAL`, `LONG_REFRAC25`, `LONG_LATEST25`) with staleness audits, design (`1–100`) and unseen hold-out (`101–200`) fusion ROC/F1/F2 & 200-MC weight sweeps, C runtime invariant assertions (`P1–P4`), raw CSV logs, terminal captures (`evidence/`), and publication scripts supporting:
 
-> *Zone-Priority Event Scheduling for a School Bus Pedestrian Protection Controller: A Synthetic-Workload Study with RISC-V/gem5 Cycle Profiling*
+> *Event Coalescing and Zone-Priority Scheduling for a Low-Cost School-Bus Child-Detection Controller: A Simulation and gem5 Profiling Study*
 
-### Controller Pipeline (`src/`)
+### Controller & Experiment Artifacts (`src/` & `experiments_extra/`)
 
-1. **Sensor Input (`sensor_input.c/.h`)**: Generates deterministic xorshift-seeded synthetic multi-sensor streams (`ultrasonic 0–400 cm` with `3%` dropout, `proximity 3–150 cm`, `motion 0–100`, door state, and vehicle speed `km/h`) across six scenarios (`IDLE 25%`, `APPROACH 25%`, `CROSSING 12%`, `STANDING 12%`, `OBSTACLE 14%`, `NOISE 12%`). Note `SENSOR_NOISE` produces `24–76 cm` echoes (`rand_i(30,70)+noise(6)`) in `35%` of noise frames.
-2. **Sensor Fusion (`sensor_fusion.c/.h`)**: Computes a normalized weighted score `conf = (us_s*w_us + pr_s*w_pr + mo_s*w_mo) / (w_us + w_pr + w_mo)` (`35/25/40` baseline, clamped `[0, 100]`) with disagreement penalties and dual close-range confirmation (`both_close = us_echo && prox_echo && dist <= 200`, within `150 cm` proximity coverage) for standing children.
-3. **Danger-Zone Classification (`danger_detection.c/.h`)**: Applies a `300 cm` warning limit and unclamped integer kinematic stopping-distance critical bound (`d_stop = floor(4*v_cms/10) + floor(v_cms^2/1000)`, `crit_cm = max(150, 100 + d_stop)` up to `439 cm` at `15 km/h`, with `tau = 0.4 s`, `a = 5.0 m/s^2 = 500 cm/s^2`).
-4. **Priority Scheduling (`priority_scheduler.c/.h` & `experiments_extra/sweep.c`)**: Compares `FIFO`, `FIXED-SENSOR`, `SAFETY-AWARE`, `SA-RISK-ONLY`, `SA-AGING-ONLY`, `ZONE-FIFO`, `EDF`, `P-ZONE-FIFO`, and `P-EDF` across raw streams (`RAW_40`, `LONG_RAW`), `25 ms` track-coalesced streams (`COAL_40`, `LONG_COAL`), and `50 MHz × 1.5 RTOS` pure-CPU timing (`CPU50_1000`: `110 us/evt`).
-5. **Driver & V2X Warnings (`warning_system.c/.h`)**: Generates `[INFO]`, `[CAUTION]`, and `[DANGER]` cabin alerts and V2V text logs.
-6. **Per-Stage gem5 Profiler (`profile_stages.c`)**: Isolates each stage plus single-pipeline deployment totals (`SINGLE_FIFO`, `SINGLE_FIXED-PRIORITY`, `SINGLE_SAFETY-AWARE`) without console formatting distortion using RISC-V `rdcycle`/`rdinstret` CSRs and `libm5.a` (`m5_reset_stats`/`m5_dump_stats`).
-
----
-
-## Requirements & gem5 RISC-V Build Setup
-
-- **Host OS**: Ubuntu / Linux (tested on Ubuntu under WSL2)
-- **RISC-V Cross-Compiler**: `riscv64-linux-gnu-gcc` (`-march=rv64gc -mabi=lp64d -O2 -static`)
-- **gem5 Simulator**: `gem5 v25.1.0.1` built for `RISCV` (`build/RISCV/gem5.opt`) plus `util/m5/build/riscv/out/libm5.a`
-- **Python Analysis Stack**: Python 3 (`numpy`, `pandas`, `scipy`, `matplotlib`)
+1. **Sensor Input (`src/sensor_input.c/.h`)**: Generates xorshift32-seeded synthetic multi-sensor frames (`ultrasonic 0–400 cm`, `proximity 3–150 cm`, `motion 0–100`, door state, and vehicle speed `km/h`) across six scenarios (`IDLE`, `APPROACH`, `CROSSING`, `STANDING`, `OBSTACLE`, `NOISE`), with `SENSOR_NOISE` emitting `24–76 cm` spurious echoes in `35%` of frames.
+2. **Sensor Fusion (`src/sensor_fusion.c/.h` & `experiments_extra/sensitivity.c`)**: Normalized `35/25/40` weighted fusion with dual close-range confirmation (`both_close`) compared across four baselines (`Weighted-motion-only`, `2-of-3`, `Max-of-sensors`, `AND-fusion`) on 4,000 design seeds (`1–100`) and 4,000 unseen hold-out seeds (`101–200`) using F1, F2, FPR, and 200-draw ±20% Monte Carlo perturbations.
+3. **Danger-Zone Classification & Invariants (`src/danger_detection.c/.h` & `experiments_extra/dump.c`)**: C integer floor arithmetic (`v_cms = ⌊1000*v/36⌋`, `d_stop = ⌊4*v_cms/10⌋ + ⌊v_cms^2/1000⌋`, `crit_cm = 100` idle else `max(150, 100 + d_stop)` up to `439 cm` at `15 km/h`). Verified via explicit C `assert()` checks for Properties `P1–P4` across all 4,040 frames and Seed 2024 Safety-Aware dispatch traces.
+4. **Scheduling, Overload Baselines & Coalescing (`src/priority_scheduler.c/.h` & `experiments_extra/sweep.c`)**: Compares 14 queue policies (`FIFO`, `FIXED-SENSOR`, `SAFETY-AWARE`, `SA-RISK-ONLY`, `SA-AGING-ONLY`, `ZONE-FIFO`, `EDF`, `P-ZONE-FIFO`, `P-EDF`, `ZONE-LIFO`, `GLOBAL-LIFO`, `DROP-EXPIRED`, `BOUNDED-Q4`, `LATEST-SLOT`) and three coalescing semantics (`LONG_COAL` gap-chained DL-refreshed vs. strict 40 ms `LONG_REFRAC25` & `LONG_LATEST25`).
+5. **gem5 RISC-V & Per-Event WCET Profilers (`src/profile_stages.c` & `experiments_extra/profile_wcet.c`)**: Measures isolated stage cycles, single-pipeline deployment totals, and empirical per-event `min / p50 / p95 / max (cold-cache WCET)` distributions isolating `snprintf` formatting (`~62%–65%`) on both `TimingSimpleCPU` and `MinorCPU`.
 
 ---
 
 ## Single-Command Reproduction
 
 ```bash
-# 1) Run 100-seed / 13-load sweeps (RAW_40, COAL_40, LONG_RAW, LONG_COAL, CPU50_1000),
-#    5-rule ROC + 200-MC fusion sensitivity, Holm-Bonferroni tests, tables.json, and all figures
+# 1) Compile & run 100-seed/13-load sweeps (14 policies), P1-P4 C assertions,
+#    design + hold-out fusion sweeps, Holm-Bonferroni CIs, tables.json & 300-DPI figures
 cd experiments_extra && bash run_all.sh && cd ..
 
-# 2) Run gem5 RISC-V SE case studies (verbose 100%, quiet 100%, quiet 400%) and per-stage m5ops/rdcycle profiling
-python3 experiments/run_experiments.py --gem5 ~/gem5/build/RISCV/gem5.opt --demo && \
-  ~/gem5/build/RISCV/gem5.opt --outdir=experiments/results/demo_quiet100 configs/school_bus_soc.py --binary build/school_bus_soc --args "40 2024 0 100" --cpu-type timing && \
-  ~/gem5/build/RISCV/gem5.opt --outdir=experiments/results/demo_stress   configs/school_bus_soc.py --binary build/school_bus_soc --args "40 2024 0 400" --cpu-type timing && \
-  make gem5-prof && \
-  ~/gem5/build/RISCV/gem5.opt --outdir=experiments/results/prof_minor    configs/school_bus_soc.py --binary build/school_bus_soc_prof --args "40 2024" --cpu-type minor
+# 2) Run gem5 RISC-V SE case studies, stage profiles, and per-event WCET distributions
+make gem5-prof
+~/gem5/build/RISCV/gem5.opt --outdir=experiments/results/prof_minor   configs/school_bus_soc.py --binary build/school_bus_soc_prof  --args "40 2024" --cpu-type minor
+~/gem5/build/RISCV/gem5.opt --outdir=experiments/results/wcet_timing  configs/school_bus_soc.py --binary build/school_bus_soc_wcet  --args "40 2024" --cpu-type timing
+~/gem5/build/RISCV/gem5.opt --outdir=experiments/results/wcet_minor   configs/school_bus_soc.py --binary build/school_bus_soc_wcet  --args "40 2024" --cpu-type minor
 ```
 
 ---
@@ -53,13 +42,13 @@ python3 experiments/run_experiments.py --gem5 ~/gem5/build/RISCV/gem5.opt --demo
 
 | Paper Artifact | Generator / Source | Raw Data / Archived Evidence |
 |---|---|---|
-| **Tables 1–8 & Figs. 1–4** | Static model parameters & diagrams (`src/*.h`, `configs/school_bus_soc.py`, `make_figures3.py`) | `src/*.h`, `figures/fig_{system_arch,method_flow,danger_flow,gem5_arch}.png` |
+| **Tables 1–8 & Figs. 1–4** | Static model parameters & diagrams (`src/*.h`, `make_figures3.py`) | `src/*.h`, `figures/fig_{system_arch,method_flow,danger_flow,gem5_arch}.png` |
 | **Fig. 5 (gem5 banner)** | `experiments/run_experiments.py --demo` | `evidence/real_01_banner.png` |
-| **Table 9 & Figs. 6–7** | `experiments_extra/dump.c`, `make_figures3.py` | `experiments_extra/results/{det,frames,seed2024}.csv`, `evidence/real_02_stage1.png` |
-| **Tables 10–11 & Fig. 8** | `experiments_extra/sensitivity.c`, `make_figures3.py` | `experiments_extra/results/{sensitivity,fusion_roc,sensitivity_mc}.csv`, `figures/fig_fusion_roc.png` |
-| **Tables 12–13 & Figs. 9–10** | `experiments_extra/sweep.c`, `make_tables.py`, `make_figures3.py` | `experiments_extra/results/sweep_all.csv`, `demo_timing/stats.txt`, `evidence/real_03_stage3.png` |
-| **Tables 14–18 & Figs. 11–12** | `experiments_extra/sweep.c`, `make_tables.py`, `make_figures3.py` | `experiments_extra/results/sweep_all.csv`, `tables.json` (`LONG_RAW`, `LONG_COAL`, `m=52` Holm) |
-| **Tables 19–20 & Fig. 13** | `src/main.c`, `src/profile_stages.c`, `sweep.c` (`CPU50_1000`), `make_figures3.py` | `experiments/results/{demo_*,prof_*}/{stats.txt,stdout.txt}`, `evidence/real_{04_prof,05_md5}.png` |
+| **Table 9 & Figs. 6–7** | `experiments_extra/dump.c` (P1–P4 assertions), `make_figures3.py` | `experiments_extra/results/{det,frames,seed2024}.csv`, `evidence/real_02_stage1.png` |
+| **Tables 10–11 & Fig. 8** | `experiments_extra/sensitivity.c`, `make_figures3.py` | `experiments_extra/results/{sensitivity*,fusion_roc,fusion_holdout}.csv`, `figures/fig_fusion_roc.png` |
+| **Tables 12–13 & Figs. 9–10** | `experiments_extra/sweep.c`, `make_tables.py` | `experiments_extra/results/sweep_all.csv`, `evidence/real_03_stage3.png` |
+| **Tables 14–19 & Figs. 11–13** | `experiments_extra/sweep.c`, `make_tables.py`, `make_figures3.py` | `experiments_extra/results/{sweep_ext,coalesce_audit,sweep_all}.csv`, `tables.json`, `figures/fig_{crit_vs_load,overload_baselines,tradeoff}.png` |
+| **Tables 20–22 & Figs. 14–15** | `src/profile_stages.c`, `experiments_extra/profile_wcet.c` | `experiments/results/{demo_*,prof_*,wcet_*}/*`, `evidence/real_{04_prof,05_md5}.png`, `figures/fig_gem5_{profile,wcet}.png` |
 
 ---
 

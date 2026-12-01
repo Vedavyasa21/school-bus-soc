@@ -45,10 +45,10 @@ steps = [
     ("Build C program\n(static, RISC-V gcc)", "#DCE6F5"),
     ("Generate sensor frames\n(6 scenes inc. STANDING)", "#DCE6F5"),
     ("Fuse sensors (normalized)\n+ stopping-dist zones", "#DDEFD9"),
-    ("Scale arrival times + 25 ms\ntrack coalescing option", "#FCEBC2"),
-    ("Run 9 scheduling policies\n(raw N=40, 1000 & 50 MHz CPU)", "#E6DDF2"),
-    ("Profile single-pipeline cycles\nin gem5 (m5ops + rdcycle)", "#F6CFCB"),
-    ("100 seeds x 13 loads\n& m=52 Holm / 200-MC eval.", "#EEEEEE"),
+    ("Scale arrivals + bounded 25 ms\n& gap-chained coalescing", "#FCEBC2"),
+    ("Run 14 scheduling policies\n(raw N=40, 1000 & 50 MHz CPU)", "#E6DDF2"),
+    ("Profile per-event WCET & stage\nin gem5 (m5ops + rdcycle)", "#F6CFCB"),
+    ("100 design + 100 hold-out seeds\nm=52 Holm CIs & 200-MC eval.", "#EEEEEE"),
 ]
 y = 136
 for i, (t, c) in enumerate(steps):
@@ -63,8 +63,8 @@ ax.set_xlim(0, 100); ax.set_ylim(0, 42); ax.axis("off")
 arch_boxes = [
     (1.5, 11, 17.5, 27, "Sensor Input", "Ultrasonic 0-400 cm\nProximity 3-150 cm\nMotion 0-100\n6 scenes (w/ STANDING)\nxorshift, fixed seed", "#DCE6F5"),
     (21.5, 11, 17.5, 27, "Sensor Fusion", "Scores 0-100\nNormalized 35/25/40\nCross-check penalties\nStationary dual check\nChild present?", "#DDEFD9"),
-    (41.5, 11, 17.5, 27, "Danger Detection", "SAFE (risk 0-34)\nWARNING <= 300 cm\nCRITICAL <= crit_cm\nmax(150, 100+d_stop)\nRisk score 0-100", "#FCEBC2"),
-    (61.5, 11, 17.5, 27, "Priority Scheduler", "FIFO / Fixed / SA\n2x2 Risk x Aging\nZone / EDF / Preempt\n25 ms track coalescing", "#E6DDF2"),
+    (41.5, 11, 17.5, 27, "Danger Detection", "SAFE (risk 0-34)\nWARNING ≤ 300 cm\nCRITICAL ≤ crit_cm\n100+d_stop (door/v>0)\nRisk score 0-100", "#FCEBC2"),
+    (61.5, 11, 17.5, 27, "Priority Scheduler", "FIFO / Fixed / SA\nZone / LIFO / EDF / Pre.\nDrop-Exp. / Bounded-Q4\n25 ms track coalescing", "#E6DDF2"),
     (81.5, 11, 17.0, 27, "Warning System", "Driver alert\nV2V/C-V2X text\nProcessing log\nPolicy summary", "#F6CFCB"),
 ]
 for bx, by, bw, bh, title, body, fc in arch_boxes:
@@ -89,11 +89,11 @@ def fbox(x, y, w, h, t, fc, fs=6.3):
     ax.text(x + w/2, y + h/2, t, ha="center", va="center", fontsize=fs, linespacing=1.3)
 
 fbox(8,  119, 50, 14, "Fused result\n(confidence, distance,\nboth_close)", "#DCE6F5")
-fbox(4,  89,  58, 19, "Child present?\nconf >= 40 and\n(motion >= 20 or both_close)", "#EEEEEE")
+fbox(4,  89,  58, 19, "Child present?\nconf ≥ 40 and\n(motion ≥ 20 or both_close)", "#EEEEEE")
 fbox(74, 91,  22, 15, "SAFE\nrisk 0-34", "#DDEFD9")
-fbox(4,  58,  58, 21, "Distance <= crit_cm?\nmax(150, 100 + d_stop)\n(up to 439 cm @ 15 km/h)", "#EEEEEE")
+fbox(4,  58,  58, 21, "Distance ≤ crit_cm?\n100 cm idle; else\nmax(150, 100 + d_stop)", "#EEEEEE")
 fbox(74, 61,  22, 15, "CRITICAL\nrisk 70-100", "#F6CFCB")
-fbox(4,  29,  58, 17, "Distance <= 300 cm?\n(min crossing perimeter;\ncapped below crit_cm)", "#EEEEEE")
+fbox(4,  29,  58, 17, "Distance ≤ 300 cm?\n(min crossing perimeter;\nwhen crit_cm < 300 cm)", "#EEEEEE")
 fbox(74, 30,  22, 15, "WARNING\nrisk 35-69", "#FCEBC2")
 fbox(8,  3,   50, 14, "SAFE\nrisk 0-34", "#DDEFD9")
 
@@ -229,10 +229,10 @@ for sp in ("top", "right"):
 save(fig, "fig_confidence40.png")
 
 # ---------------------------------------------------------------------------
-# NEW Fig: Fusion Rule ROC Sweep & 200-MC Random Weight Distribution
+# Fusion Rule ROC Sweep (Hold-Out 101-200) & 200-MC Weight Perturbations
 # ---------------------------------------------------------------------------
-roc = pd.read_csv(R + "fusion_roc.csv")
-mc = pd.read_csv(R + "sensitivity_mc.csv")
+roc = pd.read_csv(R + "fusion_holdout.csv")
+mc = pd.read_csv(R + "sensitivity_mc_holdout.csv")
 fig, (f1, f2) = plt.subplots(1, 2, figsize=(7.4, 3.05), gridspec_kw={"width_ratios": [1.22, 1.0]})
 rule_styles = [
     ("Weighted+both_close", "#2E8B57", "-o", "Weighted+both_close"),
@@ -247,27 +247,32 @@ for rname, col, fmt, lbl in rule_styles:
     pt40 = sub[sub.threshold == 40].iloc[0]
     f1.scatter([pt40.fpr], [pt40.recall], s=58, facecolors="none", edgecolors="#111", lw=1.2, zorder=6)
 f1.plot([0, 0.65], [0, 0.65], "--", color="#AAA", lw=0.8)
-f1.annotate("T=40\n(0.150, 0.853)", xy=(0.1496, 0.8526), xytext=(0.24, 0.68),
-            fontsize=6.9, bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#2E8B57", lw=0.6),
+wb40 = roc[(roc.rule == "Weighted+both_close") & (roc.threshold == 40)].iloc[0]
+f1.annotate(f"T=40 (F1={wb40.f1:.3f})\n({wb40.fpr:.3f}, {wb40.recall:.3f})", xy=(wb40.fpr, wb40.recall), xytext=(0.24, 0.63),
+            fontsize=6.8, bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#2E8B57", lw=0.6),
             arrowprops=dict(arrowstyle="->", lw=0.8, color="#2E8B57"))
-f1.set_xlabel("False positive rate (FPR)", fontsize=8.4)
+mx55 = roc[(roc.rule == "Max-of-sensors") & (roc.threshold == 55)].iloc[0]
+f1.annotate(f"Max T=55 (F2={mx55.f2:.3f})", xy=(mx55.fpr, mx55.recall), xytext=(0.26, 0.91),
+            fontsize=6.6, bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#D9822B", lw=0.6),
+            arrowprops=dict(arrowstyle="->", lw=0.8, color="#D9822B"))
+f1.set_xlabel("False positive rate (FPR, hold-out)", fontsize=8.4)
 f1.set_ylabel("True positive rate (Recall)", fontsize=8.4)
-f1.set_title("(a) Fusion rules across thresholds (T=25..65)", fontsize=8.5, fontweight="bold")
-f1.set_xlim(-0.02, 0.63); f1.set_ylim(0.14, 1.04)
+f1.set_title("(a) Hold-out ROC sweep (seeds 101-200, T=25..65)", fontsize=8.3, fontweight="bold")
+f1.set_xlim(-0.02, 0.63); f1.set_ylim(0.14, 1.05)
 f1.tick_params(labelsize=7.5)
 f1.grid(True, ls=":", alpha=0.35)
-f1.legend(fontsize=6.6, frameon=False, loc="lower right")
+f1.legend(fontsize=6.5, frameon=False, loc="lower right")
 
-bp = f2.boxplot([mc.precision, mc.recall, mc.accuracy, mc.f1],
-                tick_labels=["Precision", "Recall", "Accuracy", "F1 score"],
+bp = f2.boxplot([mc.precision, mc.recall, mc.f1, mc.f2],
+                tick_labels=["Precision", "Recall", "F1 score", "F2 score"],
                 patch_artist=True, widths=0.45,
                 medianprops=dict(color="#111", lw=1.3),
                 flierprops=dict(marker=".", ms=3.5, alpha=0.5))
-for patch, col in zip(bp["boxes"], ["#3B69A8", "#2E8B57", "#D9822B", "#7D3C98"]):
+for patch, col in zip(bp["boxes"], ["#3B69A8", "#2E8B57", "#7D3C98", "#D9822B"]):
     patch.set_facecolor(col); patch.set_alpha(0.65)
-f2.set_ylabel("Metric score (4,000 frames)", fontsize=8.4)
-f2.set_title("(b) 200 MC +/-20% simultaneous weight draws", fontsize=8.5, fontweight="bold")
-f2.set_ylim(0.73, 0.94)
+f2.set_ylabel("Hold-out score (4,000 unseen frames)", fontsize=8.2)
+f2.set_title("(b) 200 MC ±20% random weight draws (hold-out)", fontsize=8.2, fontweight="bold")
+f2.set_ylim(0.68, 0.93)
 f2.tick_params(labelsize=7.5)
 f2.grid(axis="y", ls=":", alpha=0.35)
 for a in (f1, f2):
@@ -344,7 +349,7 @@ for bar in list(r1) + list(r2) + list(r3):
 b1.set_xticks(xi); b1.set_xticklabels(pol_labs, fontsize=7.5)
 b1.set_ylim(0, max(crit400) + 8.0)
 b1.set_ylabel("Missed deadlines (seed 2024)", fontsize=8.3)
-b1.set_title(f"(a) Seed 2024 400% misses (raw rho={rho_400_24:.2f})", fontsize=8.4, fontweight="bold")
+b1.set_title(f"(a) Seed 2024 400% misses (raw \u03c1 = {rho_400_24:.2f})", fontsize=8.4, fontweight="bold")
 b1.legend(fontsize=6.9, frameon=False, loc="upper left")
 b1.grid(axis="y", ls=":", alpha=0.35); b1.set_axisbelow(True)
 for sp in ("top", "right"): b1.spines[sp].set_visible(False)
@@ -408,7 +413,7 @@ for pol, lab in [
     c1.fill_between(loads, np.clip(m - h, 0, 1), np.clip(m + h, 0, 1), color=COL[pol], alpha=0.14, lw=0)
 c1.set_xlabel("Offered arrival scale (% of nominal)", fontsize=8.3)
 c1.set_ylabel("Critical deadline-miss ratio", fontsize=8.3)
-c1.set_title("(a) Steady-state raw stream (N=1,000, 100 seeds)", fontsize=8.3, fontweight="bold")
+c1.set_title("(a) Long-horizon raw stream (N=1,000, 100 seeds)", fontsize=8.3, fontweight="bold")
 c1.set_ylim(-0.02, 1.05)
 c1.tick_params(labelsize=7.5); c1.grid(True, ls=":", alpha=0.35)
 c1.legend(fontsize=6.4, frameon=True, facecolor="white", edgecolor="#DDD", framealpha=0.92, loc="lower right", ncol=1)
@@ -448,7 +453,7 @@ for ax, L in zip(axs, [200, 400]):
         vals = [g.cr.mean(), g.wr.mean(), g.sr.mean()]
         ax.bar(np.arange(3) + (j - 2) * w, vals, w, color=COL[pol], edgecolor="#333", lw=0.45)
     ax.set_xticks(range(3)); ax.set_xticklabels(["Critical", "Warning", "Safe"], fontsize=8.2)
-    ax.set_title(f"Steady-State Load {L}% (N=1,000)", fontsize=8.8, fontweight="bold")
+    ax.set_title(f"Long-Horizon Load {L}% (N=1,000)", fontsize=8.8, fontweight="bold")
     ax.tick_params(labelsize=7.8); ax.grid(axis="y", ls=":", alpha=0.35); ax.set_axisbelow(True)
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 axs[0].set_ylabel("Mean deadline-miss ratio", fontsize=8.8)
@@ -493,11 +498,11 @@ min_c, min_tot_us, min_ipc, min_sa_us, min_sa_ipc, _           = parse_prof_stdo
 fig, (p1, p2) = plt.subplots(1, 2, figsize=(7.4, 3.2), gridspec_kw={"width_ratios": [1.3, 1.0]})
 xi = np.arange(len(stages)); w = 0.36
 p1.bar(xi - w/2, tim_c, w, color="#3B69A8", edgecolor="#222", lw=0.45,
-       label=f"TimingSimple (1-pipe SA: {tim_sa_us:.1f} us)")
+       label=f"TimingSimple (1-pipe SA: {tim_sa_us:.1f} \u00b5s)")
 p1.bar(xi + w/2, min_c, w, color="#2E8B57", edgecolor="#222", lw=0.45,
-       label=f"MinorCPU (1-pipe SA: {min_sa_us:.1f} us)")
+       label=f"MinorCPU (1-pipe SA: {min_sa_us:.1f} \u00b5s)")
 p1.set_xticks(xi); p1.set_xticklabels(stages, fontsize=7.2)
-p1.set_ylabel("Simulated compute time (us @ 1 GHz)", fontsize=8.2)
+p1.set_ylabel("Simulated compute time (\u00b5s @ 1 GHz)", fontsize=8.2)
 p1.set_title("(a) Isolated stage compute (rdcycle)", fontsize=8.7, fontweight="bold")
 p1.legend(fontsize=6.7, frameon=False, loc="upper left")
 p1.grid(axis="y", ls=":", alpha=0.35); p1.set_axisbelow(True)
@@ -527,5 +532,87 @@ for a in (p1, p2):
     for sp in ("top", "right"): a.spines[sp].set_visible(False)
 fig.tight_layout()
 save(fig, "fig_gem5_profile.png")
+
+# ---------------------------------------------------------------------------
+# Overload Baselines (LIFO / Drop-Expired / Bounded-Q4) & Coalescing Variants
+# ---------------------------------------------------------------------------
+ex = pd.read_csv(R + "sweep_ext.csv")
+ex["cr"] = ex.crit_miss / ex.crit_n
+fig, (o1, o2) = plt.subplots(1, 2, figsize=(7.4, 3.15), gridspec_kw={"width_ratios": [1.18, 1.0]})
+ovl_styles = [
+    ("FIFO",         "#3B69A8", "-",  "FIFO"),
+    ("ZONE-FIFO",    "#D9822B", "--", "Zone-FIFO"),
+    ("SAFETY-AWARE", "#2E8B57", "-",  "Safety-aware (risk)"),
+    ("GLOBAL-LIFO",  "#8E44AD", "-.", "Global-LIFO"),
+    ("ZONE-LIFO",    "#16A085", "-",  "Zone-LIFO"),
+    ("DROP-EXPIRED", "#C0392B", "-",  "Drop-Expired (incl. drops)"),
+    ("BOUNDED-Q4",   "#4A4A4A", ":",  "Bounded-Q4 (incl. evict)"),
+]
+lr_ex = ex[ex["mode"] == "LONG_RAW"]
+loads_ex = sorted(lr_ex.load.unique())
+for pkey, col, ls, lbl in ovl_styles:
+    g = lr_ex[lr_ex.policy == pkey]
+    m = [g[g.load == L].cr.mean() for L in loads_ex]
+    o1.plot(loads_ex, m, ls + "o", ms=2.5, lw=1.35, color=col, label=lbl)
+o1.set_xlabel("Offered arrival scale (% of nominal)", fontsize=8.2)
+o1.set_ylabel("Total critical miss + drop ratio", fontsize=8.2)
+o1.set_title("(a) Raw overload baselines (N=1,000, 100 seeds)", fontsize=8.3, fontweight="bold")
+o1.set_ylim(-0.02, 1.05); o1.tick_params(labelsize=7.4); o1.grid(True, ls=":", alpha=0.35)
+o1.legend(fontsize=6.1, frameon=True, facecolor="white", edgecolor="#DDD", loc="lower right", framealpha=0.94)
+
+cmodes = ["LONG_RAW", "LONG_COAL", "LONG_REFRAC25", "LONG_LATEST25"]
+cm_lbls = ["Raw\n(40 ms)", "Gap-Chain\n(DL ext.)", "Refrac-25\n(strict 40)", "Latest-25\n(strict 40)"]
+cpols = [("FIFO", "#3B69A8", "FIFO"), ("EDF", "#7D3C98", "EDF"), ("SAFETY-AWARE", "#2E8B57", "Safety-aware"),
+         ("ZONE-FIFO", "#D9822B", "Zone-FIFO"), ("DROP-EXPIRED", "#C0392B", "Drop-Expired")]
+xc = np.arange(len(cmodes)); wc = 0.155
+for j, (pk, col, lbl) in enumerate(cpols):
+    vals = [ex[(ex["mode"] == mk) & (ex["load"] == 400) & (ex["policy"] == pk)].cr.mean() for mk in cmodes]
+    o2.bar(xc + (j - 2) * wc, vals, wc, color=col, edgecolor="#222", lw=0.45, label=lbl)
+o2.set_xticks(xc); o2.set_xticklabels(cm_lbls, fontsize=7.0)
+o2.set_ylabel("400% critical miss + drop ratio", fontsize=8.2)
+o2.set_title("(b) Coalescing semantics at 400% load", fontsize=8.3, fontweight="bold")
+o2.set_ylim(0, 1.24); o2.tick_params(labelsize=7.4); o2.grid(axis="y", ls=":", alpha=0.35); o2.set_axisbelow(True)
+o2.legend(fontsize=6.0, frameon=True, facecolor="white", edgecolor="#DDD", loc="upper right", ncol=3, framealpha=0.94)
+for a in (o1, o2):
+    for sp in ("top", "right"): a.spines[sp].set_visible(False)
+fig.tight_layout()
+save(fig, "fig_overload_baselines.png")
+
+# ---------------------------------------------------------------------------
+# Per-Event WCET Distribution (TimingSimpleCPU vs MinorCPU, Core vs WarningGen)
+# ---------------------------------------------------------------------------
+def parse_wcet_log(wname):
+    txt = open(GEM5_R + f"{wname}_run.log", encoding="utf-8", errors="ignore").read()
+    d = {}
+    for sn in ["SensorFusion", "DangerDetect", "CoreNoSnprintf", "WarningGen", "SingleEventFull"]:
+        m = re.search(rf"^{sn}\s+min=\s*(\d+)\s+p50=\s*(\d+)\s+p95=\s*(\d+)\s+max=\s*(\d+)\s+mean=\s*([0-9.]+)", txt, re.M)
+        if m:
+            d[sn] = {k: float(m.group(idx)) for idx, k in enumerate(["min", "p50", "p95", "max", "mean"], start=1)}
+    return d
+
+wt, wm = parse_wcet_log("wcet_timing"), parse_wcet_log("wcet_minor")
+fig, ax = plt.subplots(figsize=(7.4, 2.85))
+cats = ["SensorFusion", "DangerDetect", "CoreNoSnprintf", "WarningGen", "SingleEventFull"]
+clbls = ["Sensor\nFusion", "Danger\nDetect", "Core (No\nsnprintf)", "WarningGen\n(snprintf)", "Full Event\nPipeline"]
+xc = np.arange(len(cats)); w = 0.34
+for off, wd, col, lbl in [(-w/2, wt, "#3B69A8", "TimingSimpleCPU @ 50 MHz × 1.5"),
+                          ( w/2, wm, "#2E8B57", "MinorCPU @ 50 MHz × 1.5")]:
+    pos = xc + off
+    mins = np.array([wd[c]["min"] / 50.0 * 1.5 for c in cats])
+    p50s = np.array([wd[c]["p50"] / 50.0 * 1.5 for c in cats])
+    p95s = np.array([wd[c]["p95"] / 50.0 * 1.5 for c in cats])
+    maxs = np.array([wd[c]["max"] / 50.0 * 1.5 for c in cats])
+    ax.bar(pos, p95s, w, color=col, edgecolor="#222", lw=0.5, alpha=0.82, label=lbl + " (p95 bar)")
+    ax.vlines(pos, mins, maxs, color="#111", lw=1.15)
+    ax.scatter(pos, p50s, color="#FFF", edgecolors="#111", s=20, zorder=5, label="_nolegend_")
+    ax.scatter(pos, maxs, color="#C0392B", marker="^", s=26, zorder=6, label="Cold-cache max WCET" if off < 0 else "_nolegend_")
+ax.set_xticks(xc); ax.set_xticklabels(clbls, fontsize=7.6)
+ax.set_ylabel("Scaled execution time (\u00b5s @ 50 MHz \u00d7 1.5)", fontsize=8.1)
+ax.set_title("Per-event RISC-V compute distribution across n = 40 frames (min, median, p95, cold-cache max)", fontsize=8.4, fontweight="bold")
+ax.set_ylim(0, 650); ax.tick_params(labelsize=7.5); ax.grid(axis="y", ls=":", alpha=0.35); ax.set_axisbelow(True)
+ax.legend(fontsize=6.8, frameon=False, loc="upper left")
+for sp in ("top", "right"): ax.spines[sp].set_visible(False)
+fig.tight_layout()
+save(fig, "fig_gem5_wcet.png")
 
 print("All publication figures generated cleanly.")
