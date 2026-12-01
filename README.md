@@ -54,12 +54,12 @@ python3 experiments/run_experiments.py --gem5 ~/gem5/build/RISCV/gem5.opt --demo
 | Paper Artifact | Generator / Source | Raw Data / Archived Evidence |
 |---|---|---|
 | **Tables 1–8 & Figs. 1–4** | Static model parameters & diagrams (`src/*.h`, `configs/school_bus_soc.py`, `make_figures3.py`) | `src/*.h`, `figures/fig_{system_arch,method_flow,danger_flow,gem5_arch}.png` |
-| **Fig. 5 (gem5 banner)** | `experiments/run_experiments.py --demo` | `evidence/raw_01_gem5_config_banner.png` |
-| **Table 9 & Figs. 6–7** | `experiments_extra/dump.c`, `make_figures3.py` | `experiments_extra/results/{det,frames,seed2024}.csv`, `evidence/term_stage1_2024.png` |
+| **Fig. 5 (gem5 banner)** | `experiments/run_experiments.py --demo` | `evidence/real_01_banner.png` |
+| **Table 9 & Figs. 6–7** | `experiments_extra/dump.c`, `make_figures3.py` | `experiments_extra/results/{det,frames,seed2024}.csv`, `evidence/real_02_stage1.png` |
 | **Tables 10–11 & Fig. 8** | `experiments_extra/sensitivity.c`, `make_figures3.py` | `experiments_extra/results/{sensitivity,fusion_roc,sensitivity_mc}.csv`, `figures/fig_fusion_roc.png` |
-| **Tables 12–13 & Figs. 9–10** | `experiments_extra/sweep.c`, `make_tables.py`, `make_figures3.py` | `experiments_extra/results/sweep_all.csv`, `demo_timing/stats.txt`, `evidence/term_stage3_2024.png` |
+| **Tables 12–13 & Figs. 9–10** | `experiments_extra/sweep.c`, `make_tables.py`, `make_figures3.py` | `experiments_extra/results/sweep_all.csv`, `demo_timing/stats.txt`, `evidence/real_03_stage3.png` |
 | **Tables 14–18 & Figs. 11–12** | `experiments_extra/sweep.c`, `make_tables.py`, `make_figures3.py` | `experiments_extra/results/sweep_all.csv`, `tables.json` (`LONG_RAW`, `LONG_COAL`, `m=52` Holm) |
-| **Tables 19–20 & Fig. 13** | `src/main.c`, `src/profile_stages.c`, `sweep.c` (`CPU50_1000`), `make_figures3.py` | `experiments/results/{demo_*,prof_*}/{stats.txt,stdout.txt}`, `evidence/term_{prof,md5}_2024.png` |
+| **Tables 19–20 & Fig. 13** | `src/main.c`, `src/profile_stages.c`, `sweep.c` (`CPU50_1000`), `make_figures3.py` | `experiments/results/{demo_*,prof_*}/{stats.txt,stdout.txt}`, `evidence/real_{04_prof,05_md5}.png` |
 
 ---
 
