@@ -27,10 +27,10 @@ steps = [
     ("Set events, seed, load", "#EEEEEE"),
     ("Build C program\n(static, RISC-V gcc)", "#DCE6F5"),
     ("Generate sensor frames\n(6 scenes inc. STANDING)", "#DCE6F5"),
-    ("Fuse sensors (normalized)\n+ stopping-dist zones", "#DDEFD9"),
-    ("Scale arrivals + bounded 25 ms\n& gap-chained coalescing", "#FCEBC2"),
+    ("Fuse sensors (35/25/40)\n+ stopping-dist zones", "#DDEFD9"),
+    ("Coalesce (25 ms, at 100% timeline),\nthen scale arrivals by load", "#FCEBC2"),
     ("Run 14 scheduling policies\n(raw N=40, 1000 & 50 MHz CPU)", "#E6DDF2"),
-    ("Profile per-event WCET & stage\nin gem5 (m5ops + rdcycle)", "#F6CFCB"),
+    ("Profile per-event & per-stage\ncycles in gem5 (m5ops + rdcycle)", "#F6CFCB"),
     ("100 design + 100 hold-out seeds\nm=65 Holm CIs & 200-MC eval.", "#EEEEEE"),
 ]
 y = 136

@@ -163,3 +163,18 @@ Run order: `bash experiments_extra/run_round2.sh`, then `bash experiments_extra/
 
 46. [2] and [6]: append **"[Accessed: Dec. 2, 2026]"**. This uses today's date; change it if you checked the links on another day.
 47. [19] (IJSREM) and [20] (Nat. Resour. Hum. Health): left in place. Whether to keep, replace or drop them is the authors' decision; see the note to the user.
+
+## Round 5 (second external review)
+
+- §5.3 service-time sensitivity: only Zone-LIFO newly overtakes Zone-FIFO at 100% with 1.3× (0.229 vs. 0.306; 0.077 vs. 0.026 at 1.0×). Bounded-Q4, P-Zone and Drop-Expired already beat Zone-FIFO at 1.0×. Limitation (2) now names Zone-LIFO only.
+- 6,513 runs explained: 4 long modes × 13 loads × 100 seeds + COAL_40_REFRAC (seeds 1–100 and 2024) × 13 loads.
+- Wilcoxon method stated: zero differences discarded (zero_method="wilcox"), normal approximation for > 50 non-zero differences (SciPy method="auto"); "< 10⁻¹⁵" is a reporting floor.
+- 9,264-episode claim tied to Zone-FIFO with LONG_REFRAC25.
+- §5.5: 64% of the 41.5 µs binary-framing estimate (35,677 of 55,382 MinorCPU cycles) is the linear-scan scheduler dispatch.
+- Eq. (1): c₁, c₂ written as 0/1 indicators.
+- Abstract: F1 given for design (0.824 → 0.875) and held-out (0.812 → 0.846) seeds; still 250 words.
+- Fig. 2 regenerated: coalescing (on the 100% timeline) now comes before load scaling; "WCET" replaced by "cycles".
+- Fig. 6 moved after Table 9 so panels (a)–(c) and the caption are on one page.
+- Tables use one set of policy names (Zone-FIFO, Safety-Aware, P-Zone, P-EDF).
+- Ref. [53] notes Amendment No. 10 (Feb. 2019); ref. [19] gains pp. 1–9 (Crossref). DOIs of [12], [19], [20], [26], [27] checked in Crossref.
+- Plainer wording in §1, §2, §4, §5.4; US spelling throughout. Release tag v1.2-paper.
