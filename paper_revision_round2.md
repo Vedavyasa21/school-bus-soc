@@ -178,3 +178,11 @@ Run order: `bash experiments_extra/run_round2.sh`, then `bash experiments_extra/
 - Tables use one set of policy names (Zone-FIFO, Safety-Aware, P-Zone, P-EDF).
 - Ref. [53] notes Amendment No. 10 (Feb. 2019); ref. [19] gains pp. 1–9 (Crossref). DOIs of [12], [19], [20], [26], [27] checked in Crossref.
 - Plainer wording in §1, §2, §4, §5.4; US spelling throughout. Release tag v1.2-paper.
+
+## Round 6 (third external review)
+
+- Wilcoxon: exact distribution only with no ties and at most 50 non-zero differences, normal approximation otherwise; the Zone-FIFO vs. EDF contrast is stated to be an additional unadjusted test outside the m = 65 family (still significant with a factor of 66).
+- Abstract: "Over the 40-event trace, one pipeline takes ...", Holm p-value attributed to Safety-Aware vs. Zone-FIFO; still 250 words.
+- 41.5 µs (Sections 5.4, 5.5): cold-cache figure labelled; warm-cache dispatch gives 59,873 cycles = 1,497 cyc/evt = 44.9 µs, scheduler share 64% cold / 67% warm.
+- "Drop-Expired lowest or tied-lowest"; Section 4.4 names both figure aliases (Zone, then arrival; Preemptive zone).
+- Ref. [19] pages and ref. [53] Amendment No. 10 checked (Crossref; ARAI amendment document). Release tag v1.3-paper.
