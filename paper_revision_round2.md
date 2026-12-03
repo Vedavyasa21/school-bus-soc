@@ -186,3 +186,9 @@ Run order: `bash experiments_extra/run_round2.sh`, then `bash experiments_extra/
 - 41.5 µs (Sections 5.4, 5.5): cold-cache figure labelled; warm-cache dispatch gives 59,873 cycles = 1,497 cyc/evt = 44.9 µs, scheduler share 64% cold / 67% warm.
 - "Drop-Expired lowest or tied-lowest"; Section 4.4 names both figure aliases (Zone, then arrival; Preemptive zone).
 - Ref. [19] pages and ref. [53] Amendment No. 10 checked (Crossref; ARAI amendment document). Release tag v1.3-paper.
+
+## Round 7 (final polish)
+
+- Figs. 9, 11, 12 and 13 regenerated with the same policy names as the tables (Zone-FIFO, Safety-Aware, P-Zone); the alias note in Section 4.4 is removed.
+- Abstract: "(3.7–8.3 µs per event at 1 GHz, 0.12%–0.28% of a 3 ms budget)" so the unscaled times are not confused with the scaled budget shares; still 250 words.
+- Release tag v1.4-paper.

@@ -288,7 +288,7 @@ fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.4, 5.2), gridspec_kw={"height_rati
 for k, c, m, lab in [
     ("fifo100", COL["FIFO"], "o", "FIFO"),
     ("fixed100", COL["FIXED-SENSOR"], "s", "Fixed (sensor)"),
-    ("sa100", COL["SAFETY-AWARE"], "^", "Safety-aware"),
+    ("sa100", COL["SAFETY-AWARE"], "^", "Safety-Aware"),
 ]:
     a1.plot(s.id, s[k], "-" + m, ms=3.4, lw=1.35, color=c, label=lab)
 a1.axhline(40, color="#B22222", ls="--", lw=1.1, label="Critical deadline (40 ms)")
@@ -305,7 +305,7 @@ w = 0.27
 for j, (k, c, lab) in enumerate([
     ("fifo400", COL["FIFO"], "FIFO"),
     ("fixed400", COL["FIXED-SENSOR"], "Fixed (sensor)"),
-    ("sa400", COL["SAFETY-AWARE"], "Safety-aware"),
+    ("sa400", COL["SAFETY-AWARE"], "Safety-Aware"),
 ]):
     a2.bar(x + (j - 1) * w, crit[k], w, color=c, edgecolor="#333", lw=0.45, label=lab)
 a2.axhline(40, color="#B22222", ls="--", lw=1.15, label="Critical deadline (40 ms)")
@@ -399,8 +399,8 @@ fig, (c1, c2) = plt.subplots(1, 2, figsize=(7.4, 3.15), gridspec_kw={"width_rati
 loads = sorted(d_lr.load.unique())
 for pol, lab in [
     ("FIFO", "FIFO"), ("FIXED-SENSOR", "Fixed (sensor)"),
-    ("SAFETY-AWARE", "Safety-aware"), ("ZONE-FIFO", "Zone, then arrival"),
-    ("P-ZONE-FIFO", "Preemptive zone"), ("EDF", "EDF"),
+    ("SAFETY-AWARE", "Safety-Aware"), ("ZONE-FIFO", "Zone-FIFO"),
+    ("P-ZONE-FIFO", "P-Zone"), ("EDF", "EDF"),
 ]:
     g = d_lr[d_lr.policy == pol]
     m, h = [], []
@@ -424,7 +424,7 @@ for pol, lab, col in [
     ("FIFO", "FIFO (strict coal.)", COL["FIFO"]),
     ("EDF", "EDF (strict coal.)", COL["EDF"]),
     ("FIXED-SENSOR", "Fixed (strict coal.)", COL["FIXED-SENSOR"]),
-    ("SAFETY-AWARE", "Safety-aware (0.0002)", COL["SAFETY-AWARE"]),
+    ("SAFETY-AWARE", "Safety-Aware (0.0002)", COL["SAFETY-AWARE"]),
     ("ZONE-FIFO", "Zone-FIFO (0.000)", COL["ZONE-FIFO"]),
 ]:
     g = d_lc[d_lc.policy == pol]
@@ -460,7 +460,7 @@ for ax, L in zip(axs, [200, 400]):
 axs[0].set_ylabel("Mean deadline-miss ratio", fontsize=8.8)
 axs[1].legend(
     handles=[Patch(fc=COL[p], ec="#333", label=l)
-             for p, l in zip(pols, ["FIFO", "Fixed (sensor)", "Safety-aware", "Zone, then arrival", "Preemptive zone"])],
+             for p, l in zip(pols, ["FIFO", "Fixed (sensor)", "Safety-Aware", "Zone-FIFO", "P-Zone"])],
     fontsize=7.3, frameon=True, facecolor="white", edgecolor="#DDD", loc="upper center",
     bbox_to_anchor=(-0.08, -0.15), ncol=5, framealpha=0.95,
 )
@@ -564,7 +564,7 @@ o1.legend(fontsize=5.2, frameon=True, facecolor="white", edgecolor="#DDD", loc="
 
 cmodes = ["LONG_RAW", "LONG_COAL", "LONG_REFRAC25", "LONG_LATEST25"]
 cm_lbls = ["Raw\n(40 ms)", "Gap-Chain\n(DL ext.)", "Refrac-25\n(strict 40)", "Latest-25\n(strict 40)"]
-cpols = [("FIFO", "#3B69A8", "FIFO"), ("EDF", "#7D3C98", "EDF"), ("SAFETY-AWARE", "#2E8B57", "Safety-aware"),
+cpols = [("FIFO", "#3B69A8", "FIFO"), ("EDF", "#7D3C98", "EDF"), ("SAFETY-AWARE", "#2E8B57", "Safety-Aware"),
          ("ZONE-FIFO", "#D9822B", "Zone-FIFO"), ("P-ZONE-FIFO", "#16A085", "P-Zone"), ("DROP-EXPIRED", "#C0392B", "Drop-Expired")]
 xc = np.arange(len(cmodes)); wc = 0.132
 for j, (pk, col, lbl) in enumerate(cpols):
