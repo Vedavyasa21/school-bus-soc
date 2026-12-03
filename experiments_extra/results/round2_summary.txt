@@ -1,0 +1,132 @@
+== M2 effective weights (conf = sum(w*s)/sum(w)) ==
+base (35, 25, 40) sum 100 eff % 35.0/25.0/40.0
+US-20 (28, 25, 40) sum 93 eff % 30.1/26.9/43.0
+US+20 (42, 25, 40) sum 107 eff % 39.3/23.4/37.4
+PR-20 (35, 20, 40) sum 95 eff % 36.8/21.1/42.1
+PR+20 (35, 30, 40) sum 105 eff % 33.3/28.6/38.1
+MO-20 (35, 25, 32) sum 92 eff % 38.0/27.2/34.8
+MO+20 (35, 25, 48) sum 108 eff % 32.4/23.1/44.4
+== M6 SA vs SA-RISK-ONLY: rows 6513 rows differing 1126 max abs diff 126.0
+== M5/m5 Table 19 (m = 65) ==
+SA vs FIFO              50% +0.0000 ± 0.0000  p_raw=1.00e+00 pH52=1.00e+00 pH65=1.00e+00 allzero=True
+SA vs FIFO              75% +0.0004 ± 0.0002  p_raw=2.22e-03 pH52=1.77e-02 pH65=2.22e-02 allzero=False
+SA vs FIFO             100% -0.0484 ± 0.0078  p_raw=1.05e-17 pH52=2.20e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             110% -0.1697 ± 0.0175  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             120% -0.3591 ± 0.0246  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             125% -0.4779 ± 0.0251  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             130% -0.5865 ± 0.0238  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             140% -0.6779 ± 0.0138  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             150% -0.6634 ± 0.0129  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             175% -0.5435 ± 0.0167  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             200% -0.4110 ± 0.0170  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             300% -0.2168 ± 0.0076  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs FIFO             400% -0.1940 ± 0.0057  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed             50% +0.0000 ± 0.0000  p_raw=1.00e+00 pH52=1.00e+00 pH65=1.00e+00 allzero=True
+SA vs Fixed             75% -0.0017 ± 0.0005  p_raw=2.44e-08 pH52=2.68e-07 pH65=3.17e-07 allzero=False
+SA vs Fixed            100% -0.0438 ± 0.0042  p_raw=1.41e-17 pH52=2.75e-16 pH65=3.16e-16 allzero=False
+SA vs Fixed            110% -0.0640 ± 0.0059  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            120% -0.0891 ± 0.0092  p_raw=4.27e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            125% -0.1039 ± 0.0106  p_raw=4.40e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            130% -0.1208 ± 0.0115  p_raw=4.27e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            140% -0.1608 ± 0.0130  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            150% -0.2011 ± 0.0151  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            175% -0.3106 ± 0.0186  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            200% -0.3566 ± 0.0155  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            300% -0.2083 ± 0.0075  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Fixed            400% -0.1876 ± 0.0056  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Zone-FIFO         50% +0.0000 ± 0.0000  p_raw=1.00e+00 pH52=1.00e+00 pH65=1.00e+00 allzero=True
+SA vs Zone-FIFO         75% +0.0004 ± 0.0002  p_raw=2.22e-03 pH52=1.77e-02 pH65=2.22e-02 allzero=False
+SA vs Zone-FIFO        100% +0.0133 ± 0.0013  p_raw=6.24e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Zone-FIFO        110% +0.0215 ± 0.0017  p_raw=4.02e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Zone-FIFO        120% +0.0227 ± 0.0029  p_raw=1.18e-16 pH52=2.01e-15 pH65=2.36e-15 allzero=False
+SA vs Zone-FIFO        125% +0.0215 ± 0.0031  p_raw=1.97e-15 pH52=2.76e-14 pH65=3.16e-14 allzero=False
+SA vs Zone-FIFO        130% +0.0199 ± 0.0033  p_raw=1.74e-14 pH52=2.27e-13 pH65=2.62e-13 allzero=False
+SA vs Zone-FIFO        140% +0.0122 ± 0.0041  p_raw=2.78e-08 pH52=2.78e-07 pH65=3.34e-07 allzero=False
+SA vs Zone-FIFO        150% -0.0004 ± 0.0050  p_raw=6.78e-01 pH52=1.00e+00 pH65=1.00e+00 allzero=False
+SA vs Zone-FIFO        175% -0.0455 ± 0.0078  p_raw=1.21e-15 pH52=1.82e-14 pH65=2.06e-14 allzero=False
+SA vs Zone-FIFO        200% -0.0999 ± 0.0091  p_raw=4.02e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Zone-FIFO        300% -0.1834 ± 0.0058  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+SA vs Zone-FIFO        400% -0.1797 ± 0.0050  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+P-Zone vs SA            50% +0.0000 ± 0.0000  p_raw=1.00e+00 pH52=1.00e+00 pH65=1.00e+00 allzero=True
+P-Zone vs SA            75% -0.0004 ± 0.0002  p_raw=2.22e-03 pH52=1.77e-02 pH65=2.22e-02 allzero=False
+P-Zone vs SA           100% -0.0168 ± 0.0015  p_raw=4.14e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+P-Zone vs SA           110% -0.0293 ± 0.0021  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+P-Zone vs SA           120% -0.0356 ± 0.0029  p_raw=4.27e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+P-Zone vs SA           125% -0.0379 ± 0.0031  p_raw=6.54e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+P-Zone vs SA           130% -0.0384 ± 0.0035  p_raw=1.37e-17 pH52=2.75e-16 pH65=3.16e-16 allzero=False
+P-Zone vs SA           140% -0.0323 ± 0.0043  p_raw=6.29e-16 pH52=1.01e-14 pH65=1.13e-14 allzero=False
+P-Zone vs SA           150% -0.0245 ± 0.0047  p_raw=1.62e-12 pH52=1.94e-11 pH65=2.26e-11 allzero=False
+P-Zone vs SA           175% +0.0177 ± 0.0086  p_raw=3.69e-04 pH52=3.32e-03 pH65=4.06e-03 allzero=False
+P-Zone vs SA           200% +0.0780 ± 0.0104  p_raw=6.13e-17 pH52=1.10e-15 pH65=1.29e-15 allzero=False
+P-Zone vs SA           300% +0.1804 ± 0.0061  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+P-Zone vs SA           400% +0.1780 ± 0.0050  p_raw=3.90e-18 pH52=2.03e-16 pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO   50% +0.0000 ± 0.0000  p_raw=1.00e+00 pH52=nan pH65=1.00e+00 allzero=True
+Drop-Exp vs Zone-FIFO   75% +0.0000 ± 0.0000  p_raw=1.00e+00 pH52=nan pH65=1.00e+00 allzero=True
+Drop-Exp vs Zone-FIFO  100% -0.0172 ± 0.0035  p_raw=1.74e-16 pH52=nan pH65=3.31e-15 allzero=False
+Drop-Exp vs Zone-FIFO  110% -0.0403 ± 0.0052  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  120% -0.0701 ± 0.0071  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  125% -0.0887 ± 0.0082  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  130% -0.1066 ± 0.0088  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  140% -0.1454 ± 0.0104  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  150% -0.1914 ± 0.0128  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  175% -0.3237 ± 0.0188  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  200% -0.4672 ± 0.0198  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  300% -0.5885 ± 0.0069  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+Drop-Exp vs Zone-FIFO  400% -0.4973 ± 0.0056  p_raw=3.90e-18 pH52=nan pH65=2.53e-16 allzero=False
+== M5 mean critical miss by load (LONG_RAW) ==
+ZONE-FIFO      50:0.000 75:0.000 100:0.026 110:0.062 120:0.108 125:0.136 130:0.164 140:0.224 150:0.292 175:0.480 200:0.674 300:0.957 400:0.978
+DROP-EXPIRED   50:0.000 75:0.000 100:0.009 110:0.022 120:0.038 125:0.047 130:0.058 140:0.079 150:0.100 175:0.156 200:0.206 300:0.369 400:0.481
+BOUNDED-Q4     50:0.000 75:0.000 100:0.011 110:0.025 120:0.043 125:0.052 130:0.062 140:0.085 150:0.106 175:0.162 200:0.215 300:0.377 400:0.490
+ZONE-LIFO      50:0.000 75:0.007 100:0.077 110:0.112 120:0.144 125:0.157 130:0.170 140:0.194 150:0.216 175:0.266 200:0.308 300:0.432 400:0.519
+LATEST-SLOT    50:0.000 75:0.021 100:0.140 110:0.191 120:0.240 125:0.260 130:0.280 140:0.314 150:0.342 175:0.405 200:0.451 300:0.569 400:0.635
+P-ZONE-FIFO    50:0.000 75:0.000 100:0.022 110:0.054 120:0.096 125:0.119 130:0.146 140:0.204 150:0.267 175:0.452 200:0.652 300:0.954 400:0.976
+SAFETY-AWARE   50:0.000 75:0.000 100:0.039 110:0.083 120:0.131 125:0.157 130:0.184 140:0.237 150:0.291 175:0.435 200:0.574 300:0.774 400:0.798
+EDF            50:0.000 75:0.000 100:0.037 110:0.105 120:0.242 125:0.358 130:0.504 140:0.764 150:0.874 175:0.934 200:0.954 300:0.976 400:0.981
+== m7 400% LONG_RAW latencies (mean over seeds) ==
+BOUNDED-Q4     crit_avg(served)=    23.7  all_avg=    26.8
+DROP-EXPIRED   crit_avg(served)=    30.2  all_avg=    79.4
+EDF            crit_avg(served)=  1784.4  all_avg=  2113.1
+FIFO           crit_avg(served)=  1977.8  all_avg=  1965.6
+FIXED-SENSOR   crit_avg(served)=  1746.6  all_avg=  2193.9
+GLOBAL-LIFO    crit_avg(served)=  2198.4  all_avg=  1769.0
+LATEST-SLOT    crit_avg(served)=    11.1  all_avg=     8.8
+P-EDF          crit_avg(served)=  1784.3  all_avg=  2113.3
+P-ZONE-FIFO    crit_avg(served)=   743.2  all_avg=  2672.9
+SA-AGING-ONLY  crit_avg(served)=   744.9  all_avg=  2545.8
+SA-RISK-ONLY   crit_avg(served)=   744.9  all_avg=  2670.4
+SAFETY-AWARE   crit_avg(served)=   744.9  all_avg=  2670.4
+ZONE-FIFO      crit_avg(served)=   744.9  all_avg=  2670.4
+ZONE-LIFO      crit_avg(served)=   744.9  all_avg=  2670.4
+== M7 service-time sensitivity (mean critical miss ratio; rho) ==
+LONG_RAW@0.7 100% rho=0.53 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.001 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_RAW@0.7 150% rho=0.80 ZF=0.007 SA=0.013 EDF=0.013 FIFO=0.057 DE=0.002 ZL=0.051 Q4=0.009 PZ=0.006 ZF0=53/100 SA0=12/100 ZF_safe=0.003 ZF_warn=0.021
+LONG_RAW@0.7 200% rho=1.06 ZF=0.101 SA=0.115 EDF=0.644 FIFO=0.869 DE=0.034 ZL=0.123 Q4=0.062 PZ=0.089 ZF0=0/100 SA0=0/100 ZF_safe=0.677 ZF_warn=0.313
+LONG_RAW@0.7 400% rho=2.12 ZF=0.920 SA=0.733 EDF=0.959 FIFO=0.985 DE=0.279 ZL=0.350 Q4=0.321 PZ=0.916 ZF0=0/100 SA0=0/100 ZF_safe=0.986 ZF_warn=0.981
+   LONG_RAW@0.7 ZONE-FIFO crit by load: 50:0.0000 75:0.0000 100:0.0000 125:0.0000 150:0.0074 200:0.1013 300:0.6284 400:0.9203  seeds with any ZF crit miss (max over loads): 100
+LONG_RAW@1.0 100% rho=0.76 ZF=0.026 SA=0.039 EDF=0.037 FIFO=0.088 DE=0.009 ZL=0.077 Q4=0.011 PZ=0.022 ZF0=5/100 SA0=0/100 ZF_safe=0.003 ZF_warn=0.030
+LONG_RAW@1.0 150% rho=1.14 ZF=0.300 SA=0.299 EDF=0.875 FIFO=0.955 DE=0.104 ZL=0.220 Q4=0.112 PZ=0.271 ZF0=0/100 SA0=0/100 ZF_safe=0.871 ZF_warn=0.547
+LONG_RAW@1.0 200% rho=1.52 ZF=0.679 SA=0.578 EDF=0.954 FIFO=0.985 DE=0.210 ZL=0.311 Q4=0.219 PZ=0.654 ZF0=0/100 SA0=0/100 ZF_safe=0.968 ZF_warn=0.942
+LONG_RAW@1.0 400% rho=3.03 ZF=0.979 SA=0.800 EDF=0.982 FIFO=0.993 DE=0.483 ZL=0.522 Q4=0.495 PZ=0.977 ZF0=0/100 SA0=0/100 ZF_safe=0.992 ZF_warn=0.991
+   LONG_RAW@1.0 ZONE-FIFO crit by load: 50:0.0000 75:0.0000 100:0.0259 125:0.1416 150:0.3003 200:0.6790 300:0.9577 400:0.9785  seeds with any ZF crit miss (max over loads): 100
+LONG_RAW@1.3 100% rho=0.98 ZF=0.306 SA=0.314 EDF=0.637 FIFO=0.838 DE=0.114 ZL=0.229 Q4=0.210 PZ=0.265 ZF0=0/100 SA0=0/100 ZF_safe=0.487 ZF_warn=0.334
+LONG_RAW@1.3 150% rho=1.48 ZF=0.746 SA=0.644 EDF=0.969 FIFO=0.989 DE=0.274 ZL=0.373 Q4=0.394 PZ=0.714 ZF0=0/100 SA0=0/100 ZF_safe=0.967 ZF_warn=0.941
+LONG_RAW@1.3 200% rho=1.97 ZF=0.951 SA=0.792 EDF=0.981 FIFO=0.993 DE=0.380 ZL=0.454 Q4=0.480 PZ=0.944 ZF0=0/100 SA0=0/100 ZF_safe=0.984 ZF_warn=0.980
+LONG_RAW@1.3 400% rho=3.94 ZF=0.989 SA=0.847 EDF=0.990 FIFO=0.996 DE=0.605 ZL=0.629 Q4=0.653 PZ=0.988 ZF0=0/100 SA0=0/100 ZF_safe=0.994 ZF_warn=0.994
+   LONG_RAW@1.3 ZONE-FIFO crit by load: 50:0.0000 75:0.0671 100:0.3056 125:0.5370 150:0.7455 200:0.9512 300:0.9851 400:0.9888  seeds with any ZF crit miss (max over loads): 100
+LONG_REFRAC25@0.7 100% rho=0.25 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@0.7 150% rho=0.37 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@0.7 200% rho=0.50 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@0.7 400% rho=1.00 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.061 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+   LONG_REFRAC25@0.7 ZONE-FIFO crit by load: 50:0.0000 75:0.0000 100:0.0000 125:0.0000 150:0.0000 200:0.0000 300:0.0000 400:0.0000  seeds with any ZF crit miss (max over loads): 0
+LONG_REFRAC25@1.0 100% rho=0.36 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@1.0 150% rho=0.53 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@1.0 200% rho=0.71 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@1.0 400% rho=1.42 ZF=0.000 SA=0.000 EDF=0.742 FIFO=0.960 DE=0.000 ZL=0.007 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=98/100 ZF_safe=0.906 ZF_warn=0.025
+   LONG_REFRAC25@1.0 ZONE-FIFO crit by load: 50:0.0000 75:0.0000 100:0.0000 125:0.0000 150:0.0000 200:0.0000 300:0.0000 400:0.0000  seeds with any ZF crit miss (max over loads): 0
+LONG_REFRAC25@1.3 100% rho=0.46 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@1.3 150% rho=0.69 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.000 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@1.3 200% rho=0.92 ZF=0.000 SA=0.000 EDF=0.000 FIFO=0.006 DE=0.000 ZL=0.000 Q4=0.000 PZ=0.000 ZF0=100/100 SA0=100/100 ZF_safe=0.000 ZF_warn=0.000
+LONG_REFRAC25@1.3 400% rho=1.85 ZF=0.052 SA=0.065 EDF=0.857 FIFO=0.982 DE=0.015 ZL=0.079 Q4=0.046 PZ=0.033 ZF0=19/100 SA0=12/100 ZF_safe=0.977 ZF_warn=0.654
+   LONG_REFRAC25@1.3 ZONE-FIFO crit by load: 50:0.0000 75:0.0000 100:0.0000 125:0.0000 150:0.0000 200:0.0000 300:0.0000 400:0.0521  seeds with any ZF crit miss (max over loads): 81
+== m1 design: standing frames 559, TP 298 (0.533); with prox echo 309 (TP 298), beyond 150 cm 250 (TP 0); misses 261 = 250 beyond range + 11 inside
+== m1 holdout: standing frames 565, TP 219 (0.388); with prox echo 226 (TP 219), beyond 150 cm 339 (TP 0); misses 346 = 339 beyond range + 7 inside

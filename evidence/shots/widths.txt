@@ -1,0 +1,5 @@
+paper_fig5.png 6.5
+paper_fig6a.png 3.959
+paper_fig10b.png 5.068
+paper_fig14c.png 4.129
+paper_fig14d.png 4.66
