@@ -270,7 +270,7 @@ bp = f2.boxplot([mc.precision, mc.recall, mc.f1, mc.f2],
                 flierprops=dict(marker=".", ms=3.5, alpha=0.5))
 for patch, col in zip(bp["boxes"], ["#3B69A8", "#2E8B57", "#7D3C98", "#D9822B"]):
     patch.set_facecolor(col); patch.set_alpha(0.65)
-f2.set_ylabel("Hold-out score (4,000 unseen frames)", fontsize=8.2)
+f2.set_ylabel("Hold-out score (4,000 held-out frames)", fontsize=8.2)
 f2.set_title("(b) 200 MC ±20% random weight draws (hold-out)", fontsize=8.2, fontweight="bold")
 f2.set_ylim(0.68, 0.93)
 f2.tick_params(labelsize=7.5)

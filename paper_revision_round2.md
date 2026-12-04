@@ -192,3 +192,11 @@ Run order: `bash experiments_extra/run_round2.sh`, then `bash experiments_extra/
 - Figs. 9, 11, 12 and 13 regenerated with the same policy names as the tables (Zone-FIFO, Safety-Aware, P-Zone); the alias note in Section 4.4 is removed.
 - Abstract: "(3.7–8.3 µs per event at 1 GHz, 0.12%–0.28% of a 3 ms budget)" so the unscaled times are not confused with the scaled budget shares; still 250 words.
 - Release tag v1.4-paper.
+
+## Round 8 (submission checks)
+
+- Fig. 8b y-axis now reads "Hold-out score (4,000 held-out frames)" (`make_figures3.py`, `figures/fig_fusion_roc.png`).
+- Section 5.4: the warm-cache values are the means of the forward and reverse runs (39,495 and 39,446 give 39,471), and the warm-cache profile is a separate binary, so its cold first-call cycles (Fig. 14d: 47,724 / 41,013 / 40,947) differ from Table 22 (42,903 / 35,616 / 35,677).
+- Title page: corresponding author line added.
+- `paper/Response_to_Reviewers.md` and `.docx`: point-by-point letter quoting M1-M9 and m1-m12, with the new title and the reasons for keeping [19] and [20]. Repository confirmed public (HTTP 200 without sign-in, 4 Dec 2026).
+- Release tag v1.5-paper.
