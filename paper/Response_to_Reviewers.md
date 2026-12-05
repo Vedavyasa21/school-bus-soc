@@ -4,7 +4,7 @@
 **Authors:** Pasupuleti Vedavyasa, Srikanth Annamareddy, Venkata Sowmya Kambhampati (K L University, Vijayawada, India)
 **Corresponding author:** Pasupuleti Vedavyasa (pvedavyasa21@gmail.com)
 **Date:** 4 December 2026
-**Code, data and logs:** https://github.com/Vedavyasa21/school-bus-soc (release tag v1.5-paper)
+**Code, data and logs:** https://github.com/Vedavyasa21/school-bus-soc (release tag v1.6-paper)
 
 **Note on the title.** The manuscript was first titled "Safety-Aware Event Scheduling for a School Bus Pedestrian Protection Controller: A RISC-V/gem5 Simulation Study". We changed it to the title above because it describes the study more accurately (child detection plus alert scheduling, not one scheduling policy). Please use the new title in the submission system.
 

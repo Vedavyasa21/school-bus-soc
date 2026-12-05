@@ -200,3 +200,9 @@ Run order: `bash experiments_extra/run_round2.sh`, then `bash experiments_extra/
 - Title page: corresponding author line added.
 - `paper/Response_to_Reviewers.md` and `.docx`: point-by-point letter quoting M1-M9 and m1-m12, with the new title and the reasons for keeping [19] and [20]. Repository confirmed public (HTTP 200 without sign-in, 4 Dec 2026).
 - Release tag v1.5-paper.
+
+## Round 9 (wording pass)
+
+- Checked the Matt-Komiske/humanizer repo (local-only code, no data sent out) and used its phrase and structure rules (`humanizer/rules.py`, `structure.py`) as a scanner. Its automatic rewrite was not run: it would rewrite whole paragraphs and add contractions, which does not suit a paper with fixed numbers.
+- Thirteen small wording edits: "This section covers" -> "Section 5 covers"; the "Four conclusions follow ... First/Second/Third/Fourth" list -> "The results support four conclusions." with the ordinal openers dropped; heading "Discussion and Practical Takeaways" -> "Discussion"; four "therefore" removed or replaced with "so"; "In addition," -> "Also,".
+- No number, table, figure, equation or reference changed (checked by comparing every numeric token before and after). Release tag v1.6-paper.
