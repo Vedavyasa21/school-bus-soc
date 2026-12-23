@@ -206,3 +206,7 @@ Run order: `bash experiments_extra/run_round2.sh`, then `bash experiments_extra/
 - Checked the Matt-Komiske/humanizer repo (local-only code, no data sent out) and used its phrase and structure rules (`humanizer/rules.py`, `structure.py`) as a scanner. Its automatic rewrite was not run: it would rewrite whole paragraphs and add contractions, which does not suit a paper with fixed numbers.
 - Thirteen small wording edits: "This section covers" -> "Section 5 covers"; the "Four conclusions follow ... First/Second/Third/Fourth" list -> "The results support four conclusions." with the ordinal openers dropped; heading "Discussion and Practical Takeaways" -> "Discussion"; four "therefore" removed or replaced with "so"; "In addition," -> "Also,".
 - No number, table, figure, equation or reference changed (checked by comparing every numeric token before and after). Release tag v1.6-paper.
+
+## Round 10
+- Data availability section replaced by the requested wording: heading "DATA AND CODE AVAILABILITY", text "Upon reasonable request, supporting simulation and experimental results and computer code can be obtained from the corresponding author." No other text changed. Response letter updated to match (no tag cited).
+

@@ -4,7 +4,7 @@
 **Authors:** Pasupuleti Vedavyasa, Srikanth Annamareddy, Venkata Sowmya Kambhampati (K L University, Vijayawada, India)
 **Corresponding author:** Pasupuleti Vedavyasa (pvedavyasa21@gmail.com)
 **Date:** 4 December 2026
-**Code, data and logs:** https://github.com/Vedavyasa21/school-bus-soc (release tag v1.6-paper)
+**Data and code:** available upon reasonable request from the corresponding author (see the Data and Code Availability section).
 
 **Note on the title.** The manuscript was first titled "Safety-Aware Event Scheduling for a School Bus Pedestrian Protection Controller: A RISC-V/gem5 Simulation Study". We changed it to the title above because it describes the study more accurately (child detection plus alert scheduling, not one scheduling policy). Please use the new title in the submission system.
 
@@ -126,7 +126,7 @@ We thank the reviewer for a careful and constructive report. Each comment is quo
 
 > "The terminal screenshots ... are unreadable at print size. Fig. 10b repeats Table 8. Move these to supplementary material."
 
-**Response.** Partly followed. We kept the gem5 terminal output in the main paper because it is the primary evidence for the profiling results, but made it readable: we re-ran the gem5 jobs and took new screenshots that show only the relevant output (Fig. 5: launch output; Fig. 6a: Stage 1 output for all 40 events; Fig. 10b: Stage 3 at 100% and 400%; Fig. 14c: per-stage profile; Fig. 14d, new: warm-cache scheduler profile). All are placed at one scale with their true aspect ratios. The configuration panel of Fig. 10b, which repeated Table 8, and the MD5 screenshot are dropped. All screenshots are in `evidence/shots/` and match the logs in `experiments/results/`. We can move them to supplementary material if the editor prefers.
+**Response.** Partly followed. We kept the gem5 terminal output in the main paper because it is the primary evidence for the profiling results, but made it readable: we re-ran the gem5 jobs and took new screenshots that show only the relevant output (Fig. 5: launch output; Fig. 6a: Stage 1 output for all 40 events; Fig. 10b: Stage 3 at 100% and 400%; Fig. 14c: per-stage profile; Fig. 14d, new: warm-cache scheduler profile). All are placed at one scale with their true aspect ratios. The configuration panel of Fig. 10b, which repeated Table 8, and the MD5 screenshot are dropped. All screenshots match the logs of the runs and are available on request. We can move them to supplementary material if the editor prefers.
 
 ### m11. Units: ~305 cm vs. 300 cm
 
