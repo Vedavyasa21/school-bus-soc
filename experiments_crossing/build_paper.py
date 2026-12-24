@@ -206,12 +206,17 @@ W = next({k: int(v) for k, v in r.items()} for r in csv.DictReader(open(R + "epi
 v_, x0_, go_, ab_ = W["v_cms"] / 100, W["d0_cm"] / 100, W["go_full"] / 1000, W["abort_full"] / 1000
 msg_ = ab_ + 0.109
 left_, need_ = x0_ - v_ * msg_, v_ + v_ * v_ / 10
+import re
+case3 = open(R + "gem5_crossing_demo.txt").read().split("--- Case 3")[1].split("--- Case 4")[0]
+assert "(seed 2, crossing 9)" in case3 and f"{left_:.1f} m left, vehicle needs {need_:.1f} m" in case3
+rad_m, rad_s, rad_need = re.search(r"radar: ([\d.]+) m, arrives in ([\d.]+) s < ([\d.]+) s", case3).groups()
+assert rad_need == f"{8 - (ab_ - go_):.2f}"
 assert W["exp_noassist"] == W["exp_full"] == 1 and W["cft_full"] == 0 and left_ >= need_ and x0_ / v_ < go_ + W["cross_ms"] / 1000
 para(BODY, (
     f"Worked example (seed 2, crossing 9). A hidden vehicle drives at {v_:.2f} m/s and is {x0_:.2f} m away at t = 0, so it reaches the crossing at {x0_:.2f} / {v_:.2f} = {x0_ / v_:.2f} s. GO is given at {go_:.2f} s and the "
     f"person walks at {W['child_cms'] / 100:.2f} m/s, so they are across only at {go_:.2f} + 6 / {W['child_cms'] / 100:.2f} = {go_ + W['cross_ms'] / 1000:.2f} s: without an alert this is a conflict. The vehicle appears at {W['emerge_ms'] / 1000:.2f} s and "
-    f"STOP is decided at {ab_:.2f} s, when T_left + T_margin = 6 − {ab_ - go_:.2f} + 2 = {8 - (ab_ - go_):.2f} s and the vehicle is only {(x0_ - v_ * ab_) / v_:.2f} s away. The message arrives at {msg_:.2f} s with {left_:.2f} m left. The vehicle needs "
-    f"{v_:.2f} + {v_:.2f}² / 10 = {need_:.2f} m, so it stops in time."))
+    f"STOP is decided at {ab_:.2f} s, when T_left + T_margin = 6 − {ab_ - go_:.2f} + 2 = {8 - (ab_ - go_):.2f} s and the vehicle is only {(x0_ - v_ * ab_) / v_:.2f} s away (the noisy radar reads {rad_m} m and {rad_s} s). The message arrives at {msg_:.2f} s with {left_:.1f} m left. The vehicle needs "
+    f"{v_:.2f} + {v_:.2f}² / 10 = {need_:.1f} m, so it stops in time."))
 para(CAPT, "TABLE 24. Assumed parameters of the crossing simulation")
 table(B[87], [
     ["Parameter", "Value"],

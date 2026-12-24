@@ -16,7 +16,7 @@ static void show(int no, const char *title, int seed, int e, const Cfg *g)
     CaCtx c;
 
     printf("--- Case %d: %s (seed %d, crossing %d) ---\n", no, title, seed, e);
-    sec((uint32_t)ep->confirm_ms, "person confirmed at the door             signal: STOP");
+    sec((uint32_t)ep->confirm_ms, "person confirmed at the door                 signal: STOP");
     ca_init(&c, &g->ca);
     c.state = CA_WAIT;
     for (t = (uint32_t)ep->confirm_ms; t < EP_LIMIT_MS && c.state != CA_DONE; t += CA_TICK_MS) {
@@ -28,15 +28,15 @@ static void show(int no, const char *title, int seed, int e, const Cfg *g)
         a = ca_step(&c, t, &r);
         if (a == CA_ACT_NONE && c.state == CA_WAIT && !held && tta < need) {
             held = 1;
-            printf("[%6.3f s] vehicle at %.1f m: arrives in %.2f s < %.2f s   signal: STOP (hold)\n",
+            printf("[%6.3f s] radar: %.1f m, arrives in %.2f s < %.2f s    signal: STOP (hold)\n",
                    t / 1000.0, r.range_cm / 100.0, tta / 1000.0, need / 1000.0);
         } else if (a == CA_ACT_GO) {
             go = (int)t;
-            sec(t, held ? "vehicle has passed, road clear           signal: GO"
-                        : "road clear for 5 radar ticks             signal: GO");
+            sec(t, held ? "vehicle has passed, road clear               signal: GO"
+                        : "road clear for 5 radar ticks                 signal: GO");
         } else if (a == CA_ACT_ABORT) {
             ab = (int)t;
-            printf("[%6.3f s] vehicle at %.1f m: arrives in %.2f s < %.2f s   signal: STOP + V2V STOP\n",
+            printf("[%6.3f s] radar: %.1f m, arrives in %.2f s < %.2f s    signal: STOP + V2V STOP\n",
                    t / 1000.0, r.range_cm / 100.0, tta / 1000.0, need / 1000.0);
         }
     }
@@ -45,7 +45,7 @@ static void show(int no, const char *title, int seed, int e, const Cfg *g)
 
     if (ab >= 0) {
         rx = (uint32_t)ab + ABORT_SERVICE_MS + V2V_MS;
-        printf("[%6.3f s] STOP received: %.2f m left, vehicle needs %.2f m to stop\n", rx / 1000.0,
+        printf("[%6.3f s] STOP received: %.1f m left, vehicle needs %.1f m to stop\n", rx / 1000.0,
                veh_dist(ep, rx) / 100.0,
                (ep->v_cms * g->tau_v_ms / 1000u + ep->v_cms * ep->v_cms / 1000u) / 100.0);
         if (!exposed(ep, g, &ref))

@@ -4,8 +4,8 @@ gem5 is copyrighted software; use the --copyright option for details.
 
 gem5 version 25.1.0.1
 gem5 compiled Nov 22 2026 07:57:15
-gem5 started Dec 24 2026 18:04:20
-gem5 executing on Beast, pid 75267
+gem5 started Dec 24 2026 18:07:46
+gem5 executing on Beast, pid 86709
 command line: /home/vedavyasa/gem5/build/RISCV/gem5.opt --outdir=../m5out/crossing_demo ../configs/school_bus_soc.py --binary ../build/crossing_demo --args ''
 
 info: Standard input is not a terminal, disabling listeners.
@@ -23,35 +23,35 @@ Starting gem5 simulation...
 CROSSING-ASSIST DEMO: road 6 m, design speed 1.0 m/s, margin 2.0 s
 
 --- Case 1: road is clear (seed 1, crossing 1) ---
-[ 0.021 s] person confirmed at the door             signal: STOP
-[ 0.101 s] road clear for 5 radar ticks             signal: GO
+[ 0.021 s] person confirmed at the door                 signal: STOP
+[ 0.101 s] road clear for 5 radar ticks                 signal: GO
 RESULT: person across at 6.55 s, no conflict
 
 --- Case 2: vehicle already close (seed 1, crossing 9) ---
-[ 0.022 s] person confirmed at the door             signal: STOP
-[ 0.022 s] vehicle at 31.8 m: arrives in 2.33 s < 8.00 s   signal: STOP (hold)
-[ 2.902 s] vehicle has passed, road clear           signal: GO
+[ 0.022 s] person confirmed at the door                 signal: STOP
+[ 0.022 s] radar: 31.8 m, arrives in 2.33 s < 8.00 s    signal: STOP (hold)
+[ 2.902 s] vehicle has passed, road clear               signal: GO
 RESULT: person across at 7.63 s, no conflict
 
 --- Case 3: hidden vehicle appears (seed 2, crossing 9) ---
-[ 0.020 s] person confirmed at the door             signal: STOP
-[ 0.100 s] road clear for 5 radar ticks             signal: GO
-[ 3.680 s] vehicle at 27.8 m: arrives in 2.30 s < 4.42 s   signal: STOP + V2V STOP
-[ 3.789 s] STOP received: 27.52 m left, vehicle needs 26.19 m to stop
+[ 0.020 s] person confirmed at the door                 signal: STOP
+[ 0.100 s] road clear for 5 radar ticks                 signal: GO
+[ 3.680 s] radar: 27.8 m, arrives in 2.30 s < 4.42 s    signal: STOP + V2V STOP
+[ 3.789 s] STOP received: 27.5 m left, vehicle needs 26.2 m to stop
 RESULT: vehicle stops, conflict AVOIDED
 
 --- Case 4: hidden vehicle appears too close (seed 5, crossing 21) ---
-[ 0.022 s] person confirmed at the door             signal: STOP
-[ 0.102 s] road clear for 5 radar ticks             signal: GO
-[ 2.382 s] vehicle at 19.7 m: arrives in 1.92 s < 5.72 s   signal: STOP + V2V STOP
-[ 2.491 s] STOP received: 19.19 m left, vehicle needs 20.81 m to stop
+[ 0.022 s] person confirmed at the door                 signal: STOP
+[ 0.102 s] road clear for 5 radar ticks                 signal: GO
+[ 2.382 s] radar: 19.7 m, arrives in 1.92 s < 5.72 s    signal: STOP + V2V STOP
+[ 2.491 s] STOP received: 19.2 m left, vehicle needs 20.8 m to stop
 RESULT: CONFLICT (alert came too late)
 
 --- Case 5: cautious STOP (seed 1, crossing 6) ---
-[ 0.024 s] person confirmed at the door             signal: STOP
-[ 0.104 s] road clear for 5 radar ticks             signal: GO
-[ 1.724 s] vehicle at 47.1 m: arrives in 3.75 s < 6.38 s   signal: STOP + V2V STOP
-[ 1.833 s] STOP received: 46.07 m left, vehicle needs 28.12 m to stop
+[ 0.024 s] person confirmed at the door                 signal: STOP
+[ 0.104 s] road clear for 5 radar ticks                 signal: GO
+[ 1.724 s] radar: 47.1 m, arrives in 3.75 s < 6.38 s    signal: STOP + V2V STOP
+[ 1.833 s] STOP received: 46.1 m left, vehicle needs 28.1 m to stop
 RESULT: NEEDLESS STOP (person across at 4.62 s, vehicle due at 5.52 s)
 
-Exiting @ tick 13924377000 because exiting with last active thread context
+Exiting @ tick 13921424000 because exiting with last active thread context
