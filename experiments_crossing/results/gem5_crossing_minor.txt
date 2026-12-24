@@ -15,8 +15,8 @@ gem5 is copyrighted software; use the --copyright option for details.
 
 gem5 version 25.1.0.1
 gem5 compiled Nov 22 2026 07:57:15
-gem5 started Dec 24 2026 17:54:26
-gem5 executing on Beast, pid 43643
+gem5 started Dec 24 2026 18:01:07
+gem5 executing on Beast, pid 67657
 command line: /home/vedavyasa/gem5/build/RISCV/gem5.opt --outdir=m5out/crossing_minor configs/school_bus_soc.py --binary build/crossing_prof --args '' --cpu-type minor
 
 info: Standard input is not a terminal, disabling listeners.

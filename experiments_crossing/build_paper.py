@@ -118,10 +118,10 @@ def add_row(tbl, src, before, vals):
 
 t1 = Table(B[27], d)
 last = len(t1.rows) - 1
-add_row(t1, last - 1, last, ["[54], [57]", "School-bus pedestrian detection", "Proximity warning; no GO/STOP decision or alert-queue study"])
+add_row(t1, last - 1, last, ["[54], [57]", "School-bus pedestrian detection", "Proximity warning; no GO/STOP or alert-queue study"])
 last += 1
 add_row(t1, last - 1, last, ["[56]", "C-V2X vehicle-to-pedestrian warning", "Needs a pedestrian device; no bus-side alert queue"])
-cell(t1.rows[-1].cells[1], "GO/STOP crossing stage, " + t1.rows[-1].cells[1].text)
+cell(t1.rows[-1].cells[1], "GO/STOP stage, 5-rule fusion, 14 queues, gem5 per-event cycles")
 t2 = Table(B[43], d)
 tr = copy.deepcopy(t2.rows[-1]._tr); t2.rows[-1]._tr.addnext(tr)
 for c, v in zip(t2.rows[-1].cells, ["Crossing assist (Section 5.5)", "24 crossings per seed; design seeds 1–100 and held-out seeds 101–200; 3 designs; 6 policies × 13 loads"]):
@@ -130,7 +130,24 @@ for c, v in zip(t2.rows[-1].cells, ["Crossing assist (Section 5.5)", "24 crossin
 # Fig. 1 block moves down so that page 1 is filled with text
 for n in (14, 15, 16, 17):
     B[25].addprevious(B[n])
-put(P(16), "Fig. 1. Structure of the school bus pedestrian protection controller (the added crossing-assist stage is shown in Fig. 16).")
+put(P(16), "Fig. 1. Structure of the crossing-assistance controller. The crossing-assist stage uses the fusion result and a simulated vehicle radar and sends its STOP alert through the same scheduler (states in Fig. 16).")
+
+
+def swap_picture(n, name, scale=1.0):
+    """Replaces the picture in body element n, with the new picture's aspect ratio."""
+    from docx.oxml.ns import qn
+    rid, img = d.part.get_or_add_image(root + "/figures/" + name)
+    blip, = B[n].iter(qn("a:blip"))
+    blip.set(qn("r:embed"), rid)
+    exts = [x for x in B[n].iter() if x.tag in (qn("wp:extent"), qn("a:ext")) and x.get("cx")]
+    assert len(exts) == 2
+    for x in exts:
+        x.set("cx", str(round(int(x.get("cx")) * scale)))
+        x.set("cy", str(round(int(x.get("cx")) * img.px_height / img.px_width)))
+
+
+swap_picture(15, "fig_system_arch_crossing.png", 0.95)
+swap_picture(39, "fig_method_flow_crossing.png")
 
 # ---- Section 5.5 ------------------------------------------------------------
 anchor = B[199]
@@ -180,8 +197,21 @@ para(BODY, (
 para(BODY, (
     "Simulation. Each seed has 24 crossings (Table 24). In 30% of them there is no vehicle, in 40% a vehicle is visible from the start, and in 30% it is hidden, for example behind the bus, and appears "
     "20–70 m away. Vehicles never stop on their own; this is a deliberate worst case, as with a driver who ignores the stop arm [55], so the conflict rates below are not real accident rates. "
-    "A conflict is counted when a vehicle reaches the crossing line while the person is still on the road. The vehicle avoids it only if the STOP message arrives while its distance is at least its "
-    "reaction distance plus braking distance. We compare no assistance, a single check before GO, and the full design."))
+    "A conflict is counted when a vehicle reaches the crossing line while the person is still on the road. The vehicle avoids it only if the STOP message arrives while its distance x is at least its "
+    "reaction distance plus braking distance:"))
+para(EQ, "x(t_msg) ≥ v·t_r + v² / (2a),  t_r = 1.0 s, a = 5 m/s²   (4)")
+para(BODY, "Here t_msg is the time of the STOP decision plus 9 ms service, any queueing delay, and 100 ms V2V delay. We compare no assistance, a single check before GO, and the full design.")
+# worked example: every value is computed from the logged crossing
+W = next({k: int(v) for k, v in r.items()} for r in csv.DictReader(open(R + "episodes.csv")) if r["seed"] == "2" and r["ep"] == "9")
+v_, x0_, go_, ab_ = W["v_cms"] / 100, W["d0_cm"] / 100, W["go_full"] / 1000, W["abort_full"] / 1000
+msg_ = ab_ + 0.109
+left_, need_ = x0_ - v_ * msg_, v_ + v_ * v_ / 10
+assert W["exp_noassist"] == W["exp_full"] == 1 and W["cft_full"] == 0 and left_ >= need_ and x0_ / v_ < go_ + W["cross_ms"] / 1000
+para(BODY, (
+    f"Worked example (seed 2, crossing 9). A hidden vehicle drives at {v_:.2f} m/s and is {x0_:.2f} m away at t = 0, so it reaches the crossing at {x0_:.2f} / {v_:.2f} = {x0_ / v_:.2f} s. GO is given at {go_:.2f} s and the "
+    f"person walks at {W['child_cms'] / 100:.2f} m/s, so they are across only at {go_:.2f} + 6 / {W['child_cms'] / 100:.2f} = {go_ + W['cross_ms'] / 1000:.2f} s: without an alert this is a conflict. The vehicle appears at {W['emerge_ms'] / 1000:.2f} s and "
+    f"STOP is decided at {ab_:.2f} s, when T_left + T_margin = 6 − {ab_ - go_:.2f} + 2 = {8 - (ab_ - go_):.2f} s and the vehicle is only {(x0_ - v_ * ab_) / v_:.2f} s away. The message arrives at {msg_:.2f} s with {left_:.2f} m left. The vehicle needs "
+    f"{v_:.2f} + {v_:.2f}² / 10 = {need_:.2f} m, so it stops in time."))
 para(CAPT, "TABLE 24. Assumed parameters of the crossing simulation")
 table(B[87], [
     ["Parameter", "Value"],

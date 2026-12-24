@@ -76,6 +76,14 @@ for cpu, sfx in (("timing", ""), ("minor", "")):
     t = open(f"{R}/gem5_crossing_{cpu}.txt").read()
     c = int(re.search(r"ticks=8000 cycles=(\d+)", t).group(1))
     says(f"{c:,}"); says(f"{c / 8000:.1f}"); says(f"{c / 8000 * 1.5 / 50:.1f}")
+C = {(r["factor"], r["value"], r["design"]): r for r in csv.DictReader(open(R + "/controller_sweep.csv"))}
+c = lambda f, v, k, ds="FULL": C[(f, str(v), ds)][k]
+says(f"with 1 s, {c('margin_ms', 1000, 'conflict')} conflicts and {c('margin_ms', 1000, 'aborts_needless')} needless alerts; "
+     f"with 3 s, {c('margin_ms', 3000, 'conflict')} and {c('margin_ms', 3000, 'aborts_needless')}.")
+says(f"stay at {c('range_m', 120, 'conflict', 'CHECK-ONCE')} for ranges of 120 m or more but rise to "
+     f"{c('range_m', 60, 'conflict', 'CHECK-ONCE')} at 60 m and {c('range_m', 40, 'conflict', 'CHECK-ONCE')} at 40 m")
+says(f"with a 0.5 s reaction {c('tau_v_ms', 500, 'conflict')} conflicts remain, with 2.5 s {c('tau_v_ms', 2500, 'conflict')}.")
+says(f"A 50 km/h vehicle covers {50 / 3.6 * 8:.0f} m in 8 s")
 # every citation number used must exist, and every reference must be cited
 body, refs = text.split("REFERENCES", 1)
 have = {int(x) for x in re.findall(r"^\[(\d+)\]", refs, re.M)}

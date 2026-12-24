@@ -373,6 +373,7 @@ static void sched_level(FILE *fp, const Cfg *g)
     }
 }
 
+#ifndef CROSSING_NO_MAIN            /* crossing_demo.c reuses everything above */
 int main(void)
 {
     static const long r_m[] = { 40, 60, 80, 100, 120, 150, 200 };
@@ -453,3 +454,4 @@ int main(void)
     fclose(fs);
     return 0;
 }
+#endif
