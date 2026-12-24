@@ -1,0 +1,43 @@
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedStore
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedFaultOnlyFirstLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdStrideSegmentedLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdStrideSegmentedStore
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.1
+gem5 compiled Nov 22 2026 07:57:15
+gem5 started Dec 24 2026 17:48:05
+gem5 executing on Beast, pid 8496
+command line: /home/vedavyasa/gem5/build/RISCV/gem5.opt --outdir=m5out/crossing_minor configs/school_bus_soc.py --binary build/crossing_prof --args '' --cpu-type minor
+
+info: Standard input is not a terminal, disabling listeners.
+==================================================================
+ Smart School Bus Safety and Priority Management SoC Simulation
+ Architecture : RISCV
+ CPU Model    : minor (RiscvMinorCPU)
+ Clock        : 1GHz
+ Memory       : 512MiB (DDR3_1600_8x8)
+ Caches       : L1I=32KiB, L1D=32KiB, L2=256KiB
+ Binary       : /home/vedavyasa/school_bus_soc/build/crossing_prof
+ Arguments    : 
+==================================================================
+Starting gem5 simulation...
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.cc:108: warn: ignoring syscall rseq(...) returning -ENOSYS
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/vedavyasa/school_bus_soc/build/crossing_prof'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+CA_PROFILE ticks=8000 cycles=491257 insts=362185 cyc_per_tick=61.41
+CA_TICK median=79 p99=104 max=351 rdcycle_pair=8 acts=31/31
+Exiting @ tick 5475562000 because exiting with last active thread context
