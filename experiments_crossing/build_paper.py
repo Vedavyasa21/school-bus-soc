@@ -59,7 +59,9 @@ for t in NEW:
     put(Paragraph(e, d), t)
 
 # ---- front matter -----------------------------------------------------------
-put(P(0), "School Bus Crossing Assistance: Person Detection, GO/STOP Signalling and Vehicle Alert Scheduling in a RISC-V/gem5 Simulation Study")
+TITLE = "Go or Wait? A Simulated School-Bus Crossing Assistant with Vehicle STOP Alerts on RISC-V"
+put(P(0), TITLE.replace(" with ", "\nwith "))          # line break only for a balanced title
+d.core_properties.title = TITLE
 put(P(5), (
     "ABSTRACT: Children are most at risk around a school bus while boarding, alighting or crossing the road. We simulate a bus-mounted "
     "controller that detects a person at the door, gives a GO signal only when no approaching vehicle can arrive during the crossing, "
