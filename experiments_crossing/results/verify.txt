@@ -2,4 +2,3 @@ episodes compared: 4800, mismatches: 0
 scheduler rows: 31200, alert/conflict mismatches vs episodes.csv: 0
 background CRITICAL counts vs paper sweep_ext.csv: 15600 rows, mismatches: 0
 ALL CHECKS PASSED
-exit 0

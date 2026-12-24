@@ -66,3 +66,20 @@ d3fd0ed7b045ac2b7360de13c41a76e5  experiments_extra/results/sensitivity_mc.csv
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Extension: crossing assistance (branch `extension/crossing-assist`)
+
+When the bus is stopped with the door open, the controller detects a person at the door, checks the road
+with a (simulated) vehicle radar, signals GO only when it is clear, keeps watching during the crossing, and
+sends a CRITICAL V2V STOP alert through the existing scheduler if a vehicle appears.
+
+| Path | Purpose |
+|---|---|
+| `src/crossing_assist.c/.h` | GO / HOLD / ABORT state machine (integer C) |
+| `experiments_crossing/run_crossing.sh` | builds and runs the simulation (about 20 s) |
+| `experiments_crossing/verify_crossing.py` | separate Python re-implementation; compares all 4,800 crossings |
+| `experiments_crossing/run_gem5_crossing.sh` | gem5 cycle profile on both CPU models |
+| `experiments_crossing/analyze_crossing.py` | statistics and Figs. 16-17 |
+| `experiments_crossing/build_paper.py` | builds the extended paper from the v1.6 DOCX |
+
+Simulation only: the sensors do not identify a child, and all road, radar and driver parameters are assumptions.
