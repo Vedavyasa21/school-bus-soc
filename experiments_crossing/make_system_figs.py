@@ -38,7 +38,7 @@ box(ax, 1.5, -3.5, 17.5, 9, "#DCE6F5")
 ax.text(10.25, 1, "Vehicle radar\n(simulated, 20 ms)", ha="center", va="center", fontsize=6.4, linespacing=1.4)
 box(ax, 25, -3.5, 50.5, 9, "#CFE8E6", lw=1.6)
 ax.text(50.25, 3.1, "Crossing Assist", ha="center", va="center", fontsize=7.4, fontweight="bold")
-ax.text(50.25, -0.9, "GO only if no vehicle can arrive before the crossing ends",
+ax.text(50.25, -0.9, "GO only if no vehicle in view is expected before the crossing ends",
         ha="center", va="center", fontsize=5.9)
 box(ax, 81.5, -3.5, 17.0, 9, "#DDEFD9")
 ax.text(90, 1, "Signal at the door\nGO / STOP", ha="center", va="center", fontsize=6.4, linespacing=1.4)

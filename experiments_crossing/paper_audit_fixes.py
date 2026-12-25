@@ -225,6 +225,7 @@ name.runs[1].text = "1,*"
 exec(open(root + "/experiments_crossing/paper_wording.py", encoding="utf-8").read())
 fix("m = 65 Holm-Bonferroni p-values across 13 loads on LONG_RAW.", "m = 65 Holm-Bonferroni p-values (p_H) across 13 loads on LONG_RAW. DE is Drop-Expired.")
 fix("252.6 ± 40.4 (N/A)", "252.6 ± 40.4")
+fix("(−25..50 ± noise(8))", "then 25–50 cm closer per frame, ± noise(8)")
 
 # mathematical symbols: real subscripts instead of underscores (code names stay as they are)
 SYM = re.compile(r"(?<![A-Za-z_])([wsW])_(US|PR|MO)(?![A-Za-z_])|(?<![A-Za-z_])(d)_(stop)|(?<![A-Za-z_])(v)_(cms|kmh)|(?<![A-Za-z_])(T)_(left|margin)"
