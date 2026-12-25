@@ -171,6 +171,7 @@ def picture(src, path, width):
     for r in list(p.runs):
         r._r.getparent().remove(r._r)
     p.add_run().add_picture(path, width=Inches(width))
+    return p
 
 
 def table(src, rows):
@@ -256,6 +257,9 @@ para(BODY, (
     f"Compute cost. On gem5, 8,000 radar ticks take {g1['cycles']:,.0f} cycles on TimingSimpleCPU and {g2['cycles']:,.0f} on MinorCPU, or {g1['cyc_per_tick']:.1f} and {g2['cyc_per_tick']:.1f} cycles per tick; the slowest "
     f"single tick took {g1['max']:.0f} and {g2['max']:.0f} cycles. At 50 MHz × 1.5 the mean is {g1['cyc_per_tick'] * 1.5 / 50:.1f} and {g2['cyc_per_tick'] * 1.5 / 50:.1f} µs of a 20 ms period, so the stage adds almost no load. "
     "Radar signal processing is not included."))
+para(BODY, (
+    "Terminal output. Fig. 18 shows five crossings step by step on gem5: case 3 is the worked example, in case 4 the STOP alert comes too late, and in case 5 it is needless. "
+    "Fig. 19 shows the printed results of Tables 25 and 26, the comparison with a separate Python version, which agrees for all 4,800 crossings, and the gem5 cycle profile."))
 # guard: statements above that depend on data
 for p_ in ("FIFO", "EDF", "ZONE-FIFO", "P-ZONE-FIFO", "DROP-EXPIRED", "SAFETY-AWARE"):
     for l_ in (50, 75, 100, 110, 120, 125, 130, 140, 150, 175, 200):
@@ -299,6 +303,29 @@ e = copy.deepcopy(B[201]); B[201].addprevious(e)
 put(Paragraph(e, d), (
     f"Continuous monitoring is needed in addition to the first check: it removes {D['once']['k'] - D['full']['k']} of the {D['once']['k']} conflicts that remain after a single check. It also changes which scheduler is "
     "preferable. Deadline shedding suits repeated detection alerts, but a one-time STOP alert must not be dropped and should be served first. A practical controller should therefore mark STOP alerts as non-droppable."))
+# ---- terminal screenshots, whole and at one common scale, on top of the page after Fig. 17
+anchor = B[202]
+anchor.addprevious(copy.deepcopy(B[187]))          # end of the two-column part
+
+
+def shot(name):
+    from PIL import Image
+    from docx.shared import Pt
+    path = f"{root}/evidence/{name}.png"
+    p = picture(B[196], path, 6.7 * Image.open(path).width / 1223)
+    p.alignment = 0
+    p.paragraph_format.space_after = Pt(5)
+
+
+shot("ca_1_demo")
+cap18 = para(B[197], "Fig. 18. Terminal output of five simulated crossings, RISC-V binary on gem5 (TimingSimpleCPU). Case 3 is the worked example.")
+cap18.paragraph_format.space_after = 76200          # 6 pt
+for s_ in ("ca_2_results", "ca_3_verify", "ca_4_gem5"):
+    shot(s_)
+para(B[197], ("Fig. 19. Terminal output, from top to bottom: (a) results of the crossing simulation (Tables 25 and 26); (b) comparison with the separate Python version (the program calls a crossing an “episode”); "
+              "(c) gem5 cycle profile of the crossing-assist stage on both CPU models."))
+anchor.addprevious(copy.deepcopy(B[198]))          # end of the one-column part
+
 t = P(206).text
 put(P(206), ("We presented a school-bus crossing-assist controller that detects a person at the door, signals GO or STOP, and alerts vehicles. In a worst-case simulation it cut conflicts from "
              f"{pc(D['none']['pct'])} to {pc(D['full']['pct'])} of crossings ({pc(H['none']['pct'])} to {pc(H['full']['pct'])} on held-out seeds), at the price of many needless STOP alerts, and under overload without coalescing the STOP alert stayed on time only when it was served first. "

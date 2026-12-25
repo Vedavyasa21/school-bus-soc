@@ -93,6 +93,6 @@ for a, b in re.findall(r"\[(\d+)\]–\[(\d+)\]", body):
     cited |= set(range(int(a), int(b) + 1))
 want("references", sorted(cited), sorted(have))
 caps = re.findall(r"^(?:TABLE|Fig\.) (\d+)\.", text, re.M)
-want("table/figure numbers", sorted(map(int, caps)), sorted(list(range(1, 27)) + list(range(1, 18))))
+want("table/figure numbers", sorted(map(int, caps)), sorted(list(range(1, 27)) + list(range(1, 20))))
 print(f"{n} checks, {bad} mismatches")
 sys.exit(bool(bad))
