@@ -60,7 +60,7 @@ steps = [
     ("Run 14 scheduling policies\n(raw N=40, 1000 & 50 MHz CPU)", "#E6DDF2"),
     ("Simulate 4,800 crossings; serve\nSTOP alerts with 6 policies", "#CFE8E6"),
     ("Profile per-event & per-stage\ncycles in gem5 (m5ops + rdcycle)", "#F6CFCB"),
-    ("100 design + 100 hold-out seeds\nHolm-adjusted tests & 200-MC eval.", "#EEEEEE"),
+    ("100 design + 100 held-out seeds\nHolm-adjusted tests & 200-MC eval.", "#EEEEEE"),
 ]
 fig, ax = plt.subplots(figsize=(3.4, 4.75))
 ax.set_xlim(0, 100); ax.set_ylim(0, 162); ax.axis("off")

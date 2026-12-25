@@ -59,7 +59,7 @@ for t in NEW:
     put(Paragraph(e, d), t)
 
 # ---- front matter -----------------------------------------------------------
-TITLE = "Go or Wait? A Simulated School-Bus Crossing Assistant with Vehicle STOP Alerts on RISC-V"
+TITLE = "A Simulated School-Bus Crossing Assistant with Vehicle STOP Alerts on RISC-V and gem5"
 put(P(0), TITLE.replace(" with ", "\nwith "))          # line break only for a balanced title
 d.core_properties.title = TITLE
 put(P(5), (
@@ -123,7 +123,7 @@ last = len(t1.rows) - 1
 add_row(t1, last - 1, last, ["[54], [57]", "School-bus pedestrian detection", "Proximity warning; no GO/STOP or alert-queue study"])
 last += 1
 add_row(t1, last - 1, last, ["[56]", "C-V2X vehicle-to-pedestrian warning", "Needs a pedestrian device; no bus-side alert queue"])
-cell(t1.rows[-1].cells[1], "GO/STOP stage, 5-rule fusion, 14 queues, gem5 per-event cycles")
+cell(t1.rows[-1].cells[1], "GO/STOP stage, 5 fusion rules, 14 queues, gem5")
 t2 = Table(B[43], d)
 tr = copy.deepcopy(t2.rows[-1]._tr); t2.rows[-1]._tr.addnext(tr)
 for c, v in zip(t2.rows[-1].cells, ["Crossing assist (Section 5.5)", "24 crossings per seed; design seeds 1–100 and held-out seeds 101–200; 3 designs; 6 policies × 13 loads"]):
@@ -148,7 +148,7 @@ def swap_picture(n, name, scale=1.0):
         x.set("cy", str(round(int(x.get("cx")) * img.px_height / img.px_width)))
 
 
-swap_picture(15, "fig_system_arch_crossing.png", 0.95)
+swap_picture(15, "fig_system_arch_crossing.png", 0.86)
 swap_picture(39, "fig_method_flow_crossing.png")
 
 # ---- Section 5.5 ------------------------------------------------------------
@@ -190,10 +190,10 @@ def table(src, rows):
 para(HEAD, "5.5. Crossing Assistance: GO/STOP Signal and Vehicle Alert")
 para(BODY, (
     "Design. The stage starts when the fusion of Section 4.3 has reported a person at the door in three consecutive frames (Fig. 16). A vehicle radar is read every 20 ms and gives "
-    "the distance and closing speed of an approaching vehicle. The vehicle is a threat if it can arrive before the crossing is over:"))
+    "the distance and closing speed of an approaching vehicle. The vehicle is a threat if its time to arrival (TTA) is shorter than the crossing time that is left plus a margin:"))
 para(EQ, "TTA = distance / closing speed;  threat if TTA < T_left + T_margin   (3)")
 para(BODY, (
-    "T_left is the design crossing time (6 m at 1.0 m/s = 6 s) before GO and the remaining part of it after GO, and T_margin = 2 s. GO needs five clear radar ticks in a row (100 ms). "
+    "T_left is the design crossing time (6 m at 1.0 m/s = 6 s) before GO and the remaining part of it after GO, and T_margin = 2 s. GO needs five clear radar ticks in a row (80 ms from the first to the fifth). "
     "If a threat track is lost, the gap is not trusted for 500 ms. After GO, two threat ticks change the signal to STOP and create one CRITICAL alert with risk 100, which enters the "
     "queue of Section 4.4 (9 ms service, 40 ms deadline) and leaves the bus as the V2V STOP message."))
 para(BODY, (
@@ -260,6 +260,7 @@ para(BODY, (
 for p_ in ("FIFO", "EDF", "ZONE-FIFO", "P-ZONE-FIFO", "DROP-EXPIRED", "SAFETY-AWARE"):
     for l_ in (50, 75, 100, 110, 120, 125, 130, 140, 150, 175, 200):
         assert abs(int(q(p_, l_, "cft", "LONG_REFRAC25")) - D["full"]["k"]) <= 1, (p_, l_)
+assert all(abs(int(q("P-ZONE-FIFO", l_, "cft")) - int(q("ZONE-FIFO", l_, "cft"))) <= 1 for l_ in (50, 75, 100, 110, 120, 125, 130, 140, 150, 175, 200, 300, 400))
 assert max(S["wilcoxon_400_raw_vs_SA_holm"].values()) < 1e-5
 for s_ in (D, H):
     assert s_["mcn_none_once"][2] < 1e-15 and s_["mcn_once_full"][2] < 1e-15
@@ -277,7 +278,7 @@ for nm, s_ in (("Design", D), ("Held-out", H)):
         rows.append([f"{nm}: {l}", str(c["k"]), f"{c['pct']:.2f}%", f"{c['ci'][0]:.2f}–{c['ci'][1]:.2f}%",
                      str(s_["aborts"]) if k == "full" else "–", str(s_["needless"]) if k == "full" else "–"])
 table(B[189], rows)
-para(CAPT, "TABLE 26. STOP alerts in the shared queue (design seeds, 738 alerts; dropped alerts count as missed; 49 conflicts without queueing)")
+para(CAPT, f"TABLE 26. STOP alerts in the shared queue. Design seeds unless noted ({D['aborts']} alerts, {D['full']['k']} conflicts without queueing; held-out seeds: {H['aborts']} and {H['full']['k']}). Dropped alerts count as missed")
 rows = [["Policy", "Raw 100% miss", "Raw 200% miss", "Raw 400% miss", "Raw 200% conflicts", "Raw 400% conflicts", "Held-out raw 400% conflicts", "Coalesced 400% conflicts"]]
 for k, l in (("FIFO", "FIFO"), ("EDF", "EDF"), ("ZONE-FIFO", "Zone-FIFO"), ("P-ZONE-FIFO", "P-Zone"),
              ("DROP-EXPIRED", "Drop-Expired"), ("SAFETY-AWARE", "Safety-Aware")):
@@ -286,7 +287,7 @@ for k, l in (("FIFO", "FIFO"), ("EDF", "EDF"), ("ZONE-FIFO", "Zone-FIFO"), ("P-Z
 table(B[191], rows)
 picture(B[196], root + "/figures/fig_crossing_results.png", 7.0)
 para(B[197], ("Fig. 17. Crossing-assist results. (a) Conflict rate of the three designs with 95% Wilson intervals; (b) conflicts and needless STOP alerts against the time margin "
-              "(dotted line: 2 s used); (c) conflicts when the STOP alert shares the raw LONG_RAW queue (dotted line: 49 without queueing; axis starts at 40)."))
+              "(dotted line: 2 s used); (c) conflicts when the STOP alert shares the raw LONG_RAW queue (dotted line: 49 without queueing; axis starts at 40). P-Zone is not drawn; it stays within one conflict of Zone-FIFO at every load."))
 anchor.addprevious(copy.deepcopy(B[198]))          # end of the one-column part
 
 # ---- discussion, conclusions, limitations, disclosure -----------------------
@@ -308,11 +309,14 @@ put(P(207), t[:-1] + ("; (8) the crossing model uses one vehicle, one person, co
     "(9) the sensors do not identify a child, the person’s reaction to the signal is not modeled, and a GO signal is a safety claim that would need hazard analysis and supervised trials before any use with children."))
 sub(208, "Future work will calibrate", "Future work will add a camera or radar classifier to recognize children, test the GO/STOP signal with several vehicles, calibrate")
 put(P(210), P(210).text.replace("P.V. wrote the C and Python code, ran the experiments and prepared the figures.",
-    "P.V. developed the C and Python code with the AI assistance disclosed below, ran the experiments and prepared the figures."))
+    "P.V. developed the C and Python code, ran the experiments, prepared the figures and wrote the first draft, with the AI assistance disclosed below.")
+    .replace("The first draft was written by P.V., and all authors commented on it.", "All authors commented on the draft."))
+assert "All authors commented on the draft." in P(210).text
 put(P(217), "AI ASSISTANCE DISCLOSURE")
-put(P(218), ("Generative AI tools were used for language editing and for Python plotting and build scripts. For the crossing-assist extension (Section 5.5), an AI coding assistant also wrote and ran the "
-             "C stage, the simulation, the analysis and the first draft of the text. Its episode results were compared with a separate Python re-implementation, also written by the assistant. "
+put(P(218), ("Generative AI tools were used for language editing, for checking the manuscript against the result files, and for Python plotting and build scripts. For the crossing-assist extension (Section 5.5), an AI coding assistant also wrote and ran the "
+             "C stage, the simulation, the analysis and the first draft of the related text, including its parts of the Abstract and of Sections 1, 2, 5.6 and 6. Its episode results were compared with a separate Python re-implementation, also written by the assistant. "
              "The authors are responsible for reviewing the code, the results and the text."))
+exec(open(root + "/experiments_crossing/paper_audit_fixes.py", encoding="utf-8").read())
 d.save(out)
 
 d2 = docx.Document(out)
