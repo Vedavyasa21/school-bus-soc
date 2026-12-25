@@ -9,3 +9,4 @@ gcc -O2 -Wall -Wextra -Wno-unused-function -I "$SRC" -I ../experiments_extra -o 
     audit_sweeps.c $SRC/sensor_input.c $SRC/sensor_fusion.c $SRC/danger_detection.c $SRC/priority_scheduler.c $SRC/crossing_assist.c
 ../build/audit_sweeps
 python3 verify_audit.py
+python3 verify_combined.py

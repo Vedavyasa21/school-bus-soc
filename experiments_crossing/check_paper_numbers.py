@@ -99,6 +99,9 @@ def obey(des, s):                      # conflicts that STOP prevents come back 
 line = lambda dm, g: [rng["design", dm, g, k]["conflict"] for k in ("NO-ASSIST", "CHECK-ONCE", "FULL")] + [rng["heldout", dm, g, "FULL"]["conflict"]]
 exp += [line("150", "0"), line("250", "0"), line("150", "60")]
 exp += [[none, once, obey(True, s), obey(False, s)] for s in (75, 50, 25, 10, 0)]
+cb = {r["split"]: (int(r["all_obey"]), int(r["none_obeys"])) for r in A("audit_combined.csv")}
+both = lambda sp, s: cb[sp][0] * s / 100 + cb[sp][1] * (100 - s) / 100
+exp += [line("250", "0")[:2] + [f"{both(sp, s):.1f}".removesuffix(".0") for sp in ("design", "heldout")] for s in (50, 25, 0)]
 w1, w2 = wi["design", "10", "8"], wi["design", "10", "10"]
 exp += [[w1["noassist"], w1["once"], w1["full"], wi["heldout", "10", "8"]["full"]]]
 exp += [["–", "–", stop(True, 0, p, 1), stop(False, 0, p, 1)] for p in ("ZONE-FIFO", "DROP-EXPIRED")]
@@ -120,6 +123,9 @@ a5 = [int(x) for x in re.findall(r"SINGLE_SAFETY-AWARE\s+(\d+)", open(R + "/gem5
 says(f"{a5[0]:,} cycles per 40 events on MinorCPU and {a5[1]:,} on TimingSimpleCPU")
 mx = [int(x) for x in re.findall(r"SingleEventFull\s.*?max=\s*(\d+) mean", open(R + "/gem5_50mhz.txt").read())]
 says(f"with the same 1.5× factor, the largest values are {mx[0] / 50 * 1.5:.1f} and {mx[1] / 50 * 1.5:.1f} µs")   # cycles / 50 MHz x 1.5
+says(f"the rate is {both('design', 50) / 24:.1f}% ({both('heldout', 50) / 24:.1f}% held-out)")
+says(f"it removes {cb['design'][1] - cb['design'][0]} of {cb['design'][1]}")
+says(f"the scaled maxima are {100 * (16108 / mx[0] - 1):.0f}% and {100 * (19507 / mx[1] - 1):.0f}% higher")
 # every citation number used must exist, and every reference must be cited
 body, refs = text.split("REFERENCES", 1)
 have = {int(x) for x in re.findall(r"^\[(\d+)\]", refs, re.M)}

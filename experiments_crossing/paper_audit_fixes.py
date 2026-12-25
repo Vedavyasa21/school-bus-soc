@@ -131,6 +131,7 @@ for t in d.tables:
 
 # ---- 5b. corrections after the second audit -----------------------------------
 exec(open(root + "/experiments_crossing/paper_audit2.py", encoding="utf-8").read())
+exec(open(root + "/experiments_crossing/paper_audit3.py", encoding="utf-8").read())
 
 # ---- 6. references in the order of first citation (IEEE) --------------------
 CITE = re.compile(r"\[(\d{1,2})\](?:–\[(\d{1,2})\])?")
@@ -246,3 +247,6 @@ for p in all_paras():
             prev.text = txt
             if low:
                 prev.font.subscript = True
+
+# ---- page layout after the third audit ---------------------------------------
+exec(open(root + "/experiments_crossing/paper_layout.py", encoding="utf-8").read())
