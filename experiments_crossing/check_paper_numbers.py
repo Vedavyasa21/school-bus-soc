@@ -118,6 +118,8 @@ want("60 ms: no misses", sum(int(r["crit_miss"]) for r in G if r["gap_min_ms"] =
 want("24 ms, up to 300%", max(f"{gm('24', l, p):.3f}" for l in ("100", "200", "300") for p in ("FIFO", "EDF", "SAFETY-AWARE", "ZONE-FIFO", "P-ZONE-FIFO", "DROP-EXPIRED")), "0.000")
 a5 = [int(x) for x in re.findall(r"SINGLE_SAFETY-AWARE\s+(\d+)", open(R + "/gem5_50mhz.txt").read())]
 says(f"{a5[0]:,} cycles per 40 events on MinorCPU and {a5[1]:,} on TimingSimpleCPU")
+mx = [int(x) for x in re.findall(r"SingleEventFull\s.*?max=\s*(\d+) mean", open(R + "/gem5_50mhz.txt").read())]
+says(f"with the same 1.5× factor, the largest values are {mx[0] / 50 * 1.5:.1f} and {mx[1] / 50 * 1.5:.1f} µs")   # cycles / 50 MHz x 1.5
 # every citation number used must exist, and every reference must be cited
 body, refs = text.split("REFERENCES", 1)
 have = {int(x) for x in re.findall(r"^\[(\d+)\]", refs, re.M)}

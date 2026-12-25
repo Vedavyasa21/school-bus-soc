@@ -51,7 +51,7 @@ put(par("ABSTRACT:"), (
     f"With people up to 250 cm away, half are not detected and {full250 / 24:.1f}% of crossings end in conflict. Of the STOP alerts, {100 * D['needless'] / D['aborts']:.0f}% are needless ({100 * H['needless'] / H['aborts']:.0f}% held-out). "
     "All alerts share one queue. In a stress test with synthetic frames 4–14 ms apart, faster than low-cost ultrasonic sensors allow, "
     f"Safety-Aware scheduling leaves {q('SAFETY-AWARE', 400, 'cft')} conflicts at 400% load, close to the {D['full']['k']} without queueing; Zone-FIFO leaves {q('ZONE-FIFO', 400, 'cft')}, FIFO {q('FIFO', 400, 'cft')}, "
-    f"and Drop-Expired {q('DROP-EXPIRED', 400, 'cft')} because it discards STOP alerts. With frames at least 60 ms apart, the queue causes no misses. Coalescing repeated alerts within 25 ms gives Zone-FIFO 0.000 misses among dispatched critical alerts. "
+    f"and Drop-Expired {q('DROP-EXPIRED', 400, 'cft')} because it discards STOP alerts. Coalescing repeated alerts within 25 ms gives Zone-FIFO 0.000 misses among dispatched critical alerts. With frames at least 60 ms apart, the queue causes no misses. "
     "A dual close-range check raises stationary-child recall from 0.0% to 53.3% (38.8% held-out). On gem5 RISC-V models the alert pipeline takes 3.7–8.3 µs per event at 1 GHz. All results are simulated, without road or hardware tests."))
 
 # ---- Sections 1 and 2: closest systems, contribution ------------------------
@@ -100,7 +100,7 @@ rho4 = lambda g: f"{sum(x[2] for x in GAP[g, 400, 'FIFO']) / 100:.2f}"
 add_after(sv, ("Frame-interval sensitivity. The 4–14 ms frame intervals are shorter than an HC-SR04 allows, so we repeated LONG_RAW for six policies with a minimum interval of 24 ms and 60 ms before load scaling. "
     f"With 24 ms, critical misses stay at 0.000 up to 300% load; at 400% (ρ = {rho4(24)}) they are {g3(24, 400, 'FIFO')} for FIFO, {g3(24, 400, 'EDF')} for EDF, {g3(24, 400, 'SAFETY-AWARE')} for Safety-Aware, {g3(24, 400, 'ZONE-FIFO')} for Zone-FIFO, {g3(24, 400, 'P-ZONE-FIFO')} for P-Zone and {g3(24, 400, 'DROP-EXPIRED')} for Drop-Expired. "
     f"With 60 ms there are no critical misses at any tested load (100%–400%), because ρ is only {rho4(60)} even at 400%. One bus with such sensors would therefore not be overloaded, and the differences between policies matter only when alerts arrive much faster."))
-fix("(max observed 585.2 µs scaled).", f"(max observed 585.2 µs scaled). Because input and scheduling cost are averaged, these maxima, and the peak utilization of 0.48 in Section 4.5 that uses them, may be too low for a single worst event. In direct 50 MHz runs the largest values are {w50[0]:.1f} and {w50[1]:.1f} µs.")
+fix("(max observed 585.2 µs scaled).", f"(max observed 585.2 µs scaled). Because input and scheduling cost are averaged, these maxima, and the peak utilization of 0.48 in Section 4.5 that uses them, may be too low for a single worst event. In direct 50 MHz runs, with the same 1.5× factor, the largest values are {w50[0]:.1f} and {w50[1]:.1f} µs.")
 
 # ---- Section 5.5 ------------------------------------------------------------
 fix("and leaves the bus as the V2V STOP message.", "and leaves the bus as the V2V STOP message. The 40 ms deadline covers the time on the bus only; the 100 ms V2V delay added below stands for the radio link and the receiving vehicle. "
@@ -168,7 +168,7 @@ for t_ in (src27._tbl, t26, x27):                     # tables may stand on diff
         k_.getparent().remove(k_)
 
 # ---- Sections 5.6 and 6, disclosure -----------------------------------------
-fix("A practical controller should therefore mark STOP alerts as non-droppable.", "A practical controller should therefore put STOP alerts in their own top class, which also makes Zone-FIFO and Drop-Expired safe for them (Table 27).")
+fix("A practical controller should therefore mark STOP alerts as non-droppable.", "A practical controller should therefore put STOP alerts in their own top class, which brings Zone-FIFO and Drop-Expired to the Safety-Aware result (Table 27).")
 fix("In a worst-case simulation it cut conflicts", "In simulation, with the person detected within 150 cm and every vehicle obeying the STOP message, it cut conflicts")
 fix("the STOP alert stayed on time only when it was served first.", f"the STOP alert stayed on time only when it was served first. With people up to 250 cm away, half are not detected and {full250 / 24:.1f}% of crossings ({full250h / 24:.1f}% held-out) still end in conflict.")
 fix("(1) sensor frames and noise are synthetically generated alongside hand-tuned rules, so they do not establish real-world street accuracy;",
