@@ -1,0 +1,9 @@
+split,last_appear_s,watch_s,noassist,once,full,full_no_alert,aborts,needless
+design,5,8,397,171,49,0,738,567
+design,5,10,397,171,49,0,978,807
+design,10,8,324,96,28,0,483,387
+design,10,10,324,96,28,0,785,689
+heldout,5,8,413,195,56,0,715,520
+heldout,5,10,413,195,56,0,953,758
+heldout,10,8,329,109,30,0,491,382
+heldout,10,10,329,109,30,0,789,680

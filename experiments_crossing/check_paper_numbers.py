@@ -68,8 +68,8 @@ for p, l in (("FIFO", "FIFO"), ("EDF", "EDF"), ("ZONE-FIFO", "Zone-FIFO"), ("P-Z
     row = [f"{agg(p, x, 'miss') / agg(p, x, 'alerts'):.3f}" for x in (100, 200, 400)]
     row += [str(agg(p, 200, "conflict")), str(agg(p, 400, "conflict")), str(agg(p, 400, "conflict", des=False)),
             str(agg(p, 400, "conflict", "LONG_REFRAC25"))]
-    # the last table whose first column holds this policy name is Table 26
-    got = [[c.text for c in r.cells[1:]] for r in d.tables[-1].rows if r.cells[0].text == l][0]
+    # Table 26 is the last table but one
+    got = [[c.text for c in r.cells[1:]] for r in d.tables[-2].rows if r.cells[0].text == l][0]
     want("T26 " + l, got, row)
 says(f"it discards {agg('DROP-EXPIRED', 400, 'drop')} of the")
 for cpu, sfx in (("timing", ""), ("minor", "")):
@@ -84,6 +84,40 @@ says(f"stay at {c('range_m', 120, 'conflict', 'CHECK-ONCE')} for ranges of 120 m
      f"{c('range_m', 60, 'conflict', 'CHECK-ONCE')} at 60 m and {c('range_m', 40, 'conflict', 'CHECK-ONCE')} at 40 m")
 says(f"with a 0.5 s reaction {c('tau_v_ms', 500, 'conflict')} conflicts remain, with 2.5 s {c('tau_v_ms', 2500, 'conflict')}.")
 says(f"A 50 km/h vehicle covers {50 / 3.6 * 8:.0f} m in 8 s")
+# ---- second audit: Table 27 and the related sentences, from the raw rows ----
+A = lambda f: list(csv.DictReader(open(R + "/" + f)))
+rng = {(r["split"], r["dmax_cm"], r["gap_min_ms"], r["design"]): r for r in A("audit_range.csv")}
+sq, eq, wi = A("audit_stopq.csv"), A("audit_equipped.csv"), {(r["split"], r["last_appear_s"], r["watch_s"]): r for r in A("audit_window.csv")}
+stop = lambda des, g, p, top: str(sum(int(r["conflict"]) for r in sq if (int(r["seed"]) <= 100) == des and r["stream"] == "LONG_RAW" and r["load"] == "400"
+                                      and r["gap_min_ms"] == str(g) and r["policy"] == p and r["stop_class"] == str(top)))
+none = str(sum(e["exp_noassist"] for e in E if e["seed"] <= 100)); once = str(sum(e["exp_once"] for e in E if e["seed"] <= 100))
+exp = []
+def obey(des, s):                      # conflicts that STOP prevents come back with probability 1 - s
+    sel = [e for e in E if (e["seed"] <= 100) == des]
+    a, b = sum(e["cft_full"] for e in sel), sum(e["exp_full"] for e in sel)
+    return f"{a + (b - a) * (100 - s) / 100:.1f}".removesuffix(".0")
+line = lambda dm, g: [rng["design", dm, g, k]["conflict"] for k in ("NO-ASSIST", "CHECK-ONCE", "FULL")] + [rng["heldout", dm, g, "FULL"]["conflict"]]
+exp += [line("150", "0"), line("250", "0"), line("150", "60")]
+exp += [[none, once, obey(True, s), obey(False, s)] for s in (75, 50, 25, 10, 0)]
+w1, w2 = wi["design", "10", "8"], wi["design", "10", "10"]
+exp += [[w1["noassist"], w1["once"], w1["full"], wi["heldout", "10", "8"]["full"]]]
+exp += [["–", "–", stop(True, 0, p, 1), stop(False, 0, p, 1)] for p in ("ZONE-FIFO", "DROP-EXPIRED")]
+exp += [["–", "–", stop(True, g, "FIFO", 0), stop(False, g, "FIFO", 0)] for g in (24, 60)]
+got = [[c.text for c in r.cells[2:]] for r in d.tables[-1].rows[1:]]
+want("T27 rows", len(got), len(exp))
+for i, (a, b) in enumerate(zip(got, exp)):
+    want(f"T27 row {i + 1}", a, b)
+f2 = rng["design", "250", "0", "FULL"]
+says(f"only {int(f2['detected']):,} of 2,400 people"); says(f"{f2['conflict']} conflicts ({int(f2['conflict']) / 24:.1f}%) remain")
+says(f"if half of them do, {float(obey(True, 50)) / 24:.1f}% of crossings")
+says(f"raises needless alerts from {w1['needless']} to {w2['needless']}")
+G = [r for r in A("audit_gap.csv") if r["stream"] == "LONG_RAW" and int(r["seed"]) <= 100]
+gm = lambda g, l, p: sum(int(r["crit_miss"]) / int(r["crit_n"]) for r in G if (r["gap_min_ms"], r["load"], r["policy"]) == (g, l, p)) / 100
+says(", ".join(f"{gm('24', '400', p):.3f} for {n_}" for p, n_ in (("FIFO", "FIFO"), ("EDF", "EDF"), ("SAFETY-AWARE", "Safety-Aware"), ("ZONE-FIFO", "Zone-FIFO"))))
+want("60 ms: no misses", sum(int(r["crit_miss"]) for r in G if r["gap_min_ms"] == "60"), 0)
+want("24 ms, up to 300%", max(f"{gm('24', l, p):.3f}" for l in ("100", "200", "300") for p in ("FIFO", "EDF", "SAFETY-AWARE", "ZONE-FIFO", "P-ZONE-FIFO", "DROP-EXPIRED")), "0.000")
+a5 = [int(x) for x in re.findall(r"SINGLE_SAFETY-AWARE\s+(\d+)", open(R + "/gem5_50mhz.txt").read())]
+says(f"{a5[0]:,} cycles per 40 events on MinorCPU and {a5[1]:,} on TimingSimpleCPU")
 # every citation number used must exist, and every reference must be cited
 body, refs = text.split("REFERENCES", 1)
 have = {int(x) for x in re.findall(r"^\[(\d+)\]", refs, re.M)}
@@ -93,6 +127,6 @@ for a, b in re.findall(r"\[(\d+)\]–\[(\d+)\]", body):
     cited |= set(range(int(a), int(b) + 1))
 want("references", sorted(cited), sorted(have))
 caps = re.findall(r"^(?:TABLE|Fig\.) (\d+)\.", text, re.M)
-want("table/figure numbers", sorted(map(int, caps)), sorted(list(range(1, 27)) + list(range(1, 20))))
+want("table/figure numbers", sorted(map(int, caps)), sorted(list(range(1, 28)) + list(range(1, 20))))
 print(f"{n} checks, {bad} mismatches")
 sys.exit(bool(bad))

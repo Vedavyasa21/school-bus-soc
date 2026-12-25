@@ -129,6 +129,9 @@ for t in d.tables:
                 if n != r.text:
                     r.text = n
 
+# ---- 5b. corrections after the second audit -----------------------------------
+exec(open(root + "/experiments_crossing/paper_audit2.py", encoding="utf-8").read())
+
 # ---- 6. references in the order of first citation (IEEE) --------------------
 CITE = re.compile(r"\[(\d{1,2})\](?:–\[(\d{1,2})\])?")
 start = next(i for i, p in enumerate(d.paragraphs) if p.text == "REFERENCES")
@@ -149,7 +152,7 @@ def citations():
 
 before = citations()
 order = list(dict.fromkeys(before))
-assert sorted(order) == sorted(ref_text) == list(range(1, 60))
+assert sorted(order) == sorted(ref_text) == list(range(1, 62))
 NEWNO = {old: i + 1 for i, old in enumerate(order)}
 for p in all_paras():
     for r in p.runs:
@@ -165,7 +168,7 @@ for p in sorted(refs, key=lambda p: int(re.match(r"\[(\d+)\]", p.text)[1]), reve
 refs = [p for p in d.paragraphs[start + 1:] if re.match(r"\[\d+\] ", p.text)]
 now = {int(re.match(r"\[(\d+)\]", p.text)[1]): p.text.split("] ", 1)[1] for p in refs}
 after = citations()
-assert list(now) == list(range(1, 60)) and list(dict.fromkeys(after)) == list(range(1, 60))
+assert list(now) == list(range(1, 62)) and list(dict.fromkeys(after)) == list(range(1, 62))
 assert [ref_text[k] for k in before] == [now[k] for k in after]      # every citation still points to the same work
 
 # ---- 7. layout: one text size, one caption style, no split captions ----------

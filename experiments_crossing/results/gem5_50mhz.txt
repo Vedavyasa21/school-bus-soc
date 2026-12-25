@@ -1,0 +1,194 @@
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedStore
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedFaultOnlyFirstLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdStrideSegmentedLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdStrideSegmentedStore
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.1
+gem5 compiled Nov 22 2026 07:57:15
+gem5 started Dec 25 2026 05:27:54
+command line: /home/vedavyasa/gem5/build/RISCV/gem5.opt --outdir=/tmp/g50_audit/prof_minor configs/school_bus_soc.py --binary build/school_bus_soc_prof --args '40 2024' --cpu-type minor --clock 50MHz
+
+info: Standard input is not a terminal, disabling listeners.
+==================================================================
+ Smart School Bus Safety and Priority Management SoC Simulation
+ Architecture : RISCV
+ CPU Model    : minor (RiscvMinorCPU)
+ Clock        : 50MHz
+ Memory       : 512MiB (DDR3_1600_8x8)
+ Caches       : L1I=32KiB, L1D=32KiB, L2=256KiB
+ Binary       : /home/vedavyasa/school_bus_soc/build/school_bus_soc_prof
+ Arguments    : 40 2024
+==================================================================
+Starting gem5 simulation...
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.cc:108: warn: ignoring syscall rseq(...) returning -ENOSYS
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/vedavyasa/school_bus_soc/build/school_bus_soc_prof'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+======================================================================
+ gem5 Per-Stage Compute Profile (n=40, seed=2024, 1 GHz ref clock)
+======================================================================
+Stage                Cycles      Insts    Cyc/Evt   Time(us)      IPC
+SensorInput            6485       6607      162.1      6.485    1.019
+SensorFusion           4719       3735      118.0      4.719    0.791
+DangerDetect           7184       4412      179.6      7.184    0.614
+FIFO                  39397      20767      984.9     39.397    0.527
+FIXED-PRIORITY        35566      20791      889.1     35.566    0.585
+SAFETY-AWARE          35677      21302      891.9     35.677    0.597
+WarningGen            81315      58826     2032.9     81.315    0.723
+----------------------------------------------------------------------
+TOTAL_COMPUTE        210343     136440     5258.6    210.343    0.649
+SINGLE_FIFO                139100      94347     3477.5    139.100    0.678
+SINGLE_FIXED-PRIORITY      135269      94371     3381.7    135.269    0.698
+SINGLE_SAFETY-AWARE        135380      94882     3384.5    135.380    0.701
+Exiting @ tick 11136900000 because exiting with last active thread context
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.1
+gem5 compiled Nov 22 2026 07:57:15
+gem5 started Dec 25 2026 05:27:54
+command line: /home/vedavyasa/gem5/build/RISCV/gem5.opt --outdir=/tmp/g50_audit/prof_timing configs/school_bus_soc.py --binary build/school_bus_soc_prof --args '40 2024' --cpu-type timing --clock 50MHz
+
+info: Standard input is not a terminal, disabling listeners.
+==================================================================
+ Smart School Bus Safety and Priority Management SoC Simulation
+ Architecture : RISCV
+ CPU Model    : timing (RiscvTimingSimpleCPU)
+ Clock        : 50MHz
+ Memory       : 512MiB (DDR3_1600_8x8)
+ Caches       : L1I=32KiB, L1D=32KiB, L2=256KiB
+ Binary       : /home/vedavyasa/school_bus_soc/build/school_bus_soc_prof
+ Arguments    : 40 2024
+==================================================================
+Starting gem5 simulation...
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.cc:108: warn: ignoring syscall rseq(...) returning -ENOSYS
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/vedavyasa/school_bus_soc/build/school_bus_soc_prof'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+======================================================================
+ gem5 Per-Stage Compute Profile (n=40, seed=2024, 1 GHz ref clock)
+======================================================================
+Stage                Cycles      Insts    Cyc/Evt   Time(us)      IPC
+SensorInput           19174       6607      479.4     19.174    0.345
+SensorFusion          10990       3735      274.8     10.990    0.340
+DangerDetect          15581       4412      389.5     15.581    0.283
+FIFO                  73792      20767     1844.8     73.792    0.281
+FIXED-PRIORITY        69075      20791     1726.9     69.075    0.301
+SAFETY-AWARE          71564      21302     1789.1     71.564    0.298
+WarningGen           204624      58826     5115.6    204.624    0.287
+----------------------------------------------------------------------
+TOTAL_COMPUTE        464800     136440    11620.0    464.800    0.294
+SINGLE_FIFO                324161      94347     8104.0    324.161    0.291
+SINGLE_FIXED-PRIORITY      319444      94371     7986.1    319.444    0.295
+SINGLE_SAFETY-AWARE        321933      94882     8048.3    321.933    0.295
+Exiting @ tick 24130360000 because exiting with last active thread context
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedStore
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdUnitStrideSegmentedFaultOnlyFirstLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdStrideSegmentedLoad
+src/cpu/minor/execute.cc:164: warn: No functional unit for OpClass SimdStrideSegmentedStore
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.1
+gem5 compiled Nov 22 2026 07:57:15
+gem5 started Dec 25 2026 05:27:54
+command line: /home/vedavyasa/gem5/build/RISCV/gem5.opt --outdir=/tmp/g50_audit/wcet_minor configs/school_bus_soc.py --binary build/school_bus_soc_wcet --args '40 2024' --cpu-type minor --clock 50MHz
+
+info: Standard input is not a terminal, disabling listeners.
+==================================================================
+ Smart School Bus Safety and Priority Management SoC Simulation
+ Architecture : RISCV
+ CPU Model    : minor (RiscvMinorCPU)
+ Clock        : 50MHz
+ Memory       : 512MiB (DDR3_1600_8x8)
+ Caches       : L1I=32KiB, L1D=32KiB, L2=256KiB
+ Binary       : /home/vedavyasa/school_bus_soc/build/school_bus_soc_wcet
+ Arguments    : 40 2024
+==================================================================
+Starting gem5 simulation...
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.cc:108: warn: ignoring syscall rseq(...) returning -ENOSYS
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/vedavyasa/school_bus_soc/build/school_bus_soc_wcet'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+WCET_PROFILE n=40 seed=2024
+Amortized stages: SensorInput=9541 cyc (6607 inst, 238.5/evt) | Sched(SA)=39445 cyc (21302 inst, 986.1/evt)
+SensorFusion           min=   107 p50=   142 p95=   202 max=   741 mean=   157.3 | us@50MHz_1.5x: mean=  4.72 p95=  6.06 max= 22.23
+DangerDetect           min=    32 p50=    84 p95=   127 max=   476 mean=    87.6 | us@50MHz_1.5x: mean=  2.63 p95=  3.81 max= 14.28
+CoreNoSnprintf         min=   218 p50=   331 p95=   431 max=  1691 mean=   361.9 | us@50MHz_1.5x: mean= 10.86 p95= 12.93 max= 50.73
+WarningGen             min=   955 p50=  2380 p95=  2697 max=  7764 mean=  2116.6 | us@50MHz_1.5x: mean= 63.50 p95= 80.91 max=232.92
+SingleEventFull        min=  2401 p50=  3904 p95=  4202 max= 10679 mean=  3702.5 | us@50MHz_1.5x: mean=111.08 p95=126.06 max=320.37
+Exiting @ tick 10266100000 because exiting with last active thread context
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (512 Mbytes)
+src/arch/riscv/isa.cc:321: info: RVV enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.1
+gem5 compiled Nov 22 2026 07:57:15
+gem5 started Dec 25 2026 05:27:54
+command line: /home/vedavyasa/gem5/build/RISCV/gem5.opt --outdir=/tmp/g50_audit/wcet_timing configs/school_bus_soc.py --binary build/school_bus_soc_wcet --args '40 2024' --cpu-type timing --clock 50MHz
+
+info: Standard input is not a terminal, disabling listeners.
+==================================================================
+ Smart School Bus Safety and Priority Management SoC Simulation
+ Architecture : RISCV
+ CPU Model    : timing (RiscvTimingSimpleCPU)
+ Clock        : 50MHz
+ Memory       : 512MiB (DDR3_1600_8x8)
+ Caches       : L1I=32KiB, L1D=32KiB, L2=256KiB
+ Binary       : /home/vedavyasa/school_bus_soc/build/school_bus_soc_wcet
+ Arguments    : 40 2024
+==================================================================
+Starting gem5 simulation...
+src/sim/syscall_emul.cc:97: warn: ignoring syscall set_robust_list(...)
+      (further warnings will be suppressed)
+src/sim/syscall_emul.cc:108: warn: ignoring syscall rseq(...) returning -ENOSYS
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/vedavyasa/school_bus_soc/build/school_bus_soc_wcet'
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+WCET_PROFILE n=40 seed=2024
+Amortized stages: SensorInput=22557 cyc (6607 inst, 563.9/evt) | Sched(SA)=66324 cyc (21302 inst, 1658.1/evt)
+SensorFusion           min=   194 p50=   264 p95=   330 max=   827 mean=   283.4 | us@50MHz_1.5x: mean=  8.50 p95=  9.90 max= 24.81
+DangerDetect           min=    48 p50=   216 p95=   273 max=   554 mean=   185.9 | us@50MHz_1.5x: mean=  5.58 p95=  8.19 max= 16.62
+CoreNoSnprintf         min=   410 p50=   713 p95=   835 max=  1900 mean=   692.5 | us@50MHz_1.5x: mean= 20.77 p95= 25.05 max= 57.00
+WarningGen             min=  2543 p50=  6729 p95=  6791 max= 10801 mean=  5427.9 | us@50MHz_1.5x: mean=162.84 p95=203.73 max=324.03
+SingleEventFull        min=  5175 p50=  9616 p95=  9821 max= 14923 mean=  8342.4 | us@50MHz_1.5x: mean=250.27 p95=294.63 max=447.69
+Exiting @ tick 21665400000 because exiting with last active thread context
