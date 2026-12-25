@@ -271,11 +271,13 @@ anchor.addprevious(copy.deepcopy(B[187]))          # end of the two-column part
 picture(B[196], root + "/figures/fig_crossing_states.png", 5.6)
 para(B[197], "Fig. 16. Crossing-assist stage. TTA is the time to arrival of the vehicle and “need” is T_left + T_margin in Eq. (3).")
 para(CAPT, "TABLE 25. Conflicts in 2,400 simulated crossings per seed set (worst case: vehicles never stop on their own)")
+half_up = lambda k, n: f"{(20000 * k + n) // (2 * n) / 100:.2f}%"   # exact ties round up, as in Table 22
+assert half_up(171, 2400) == "7.13%" and half_up(49, 2400) == "2.04%"
 rows = [["Seeds / design", "Conflicts", "Rate", "95% CI (Wilson)", "STOP alerts", "Needless"]]
 for nm, s_ in (("Design", D), ("Held-out", H)):
     for k, l in (("none", "no assistance"), ("once", "single check"), ("full", "full design")):
         c = s_[k]
-        rows.append([f"{nm}: {l}", str(c["k"]), f"{c['pct']:.2f}%", f"{c['ci'][0]:.2f}–{c['ci'][1]:.2f}%",
+        rows.append([f"{nm}: {l}", str(c["k"]), half_up(c["k"], 2400), f"{c['ci'][0]:.2f}–{c['ci'][1]:.2f}%",
                      str(s_["aborts"]) if k == "full" else "–", str(s_["needless"]) if k == "full" else "–"])
 table(B[189], rows)
 para(CAPT, f"TABLE 26. STOP alerts in the shared queue. Design seeds unless noted ({D['aborts']} alerts, {D['full']['k']} conflicts without queueing; held-out seeds: {H['aborts']} and {H['full']['k']}). Dropped alerts count as missed")
@@ -314,7 +316,7 @@ put(P(210), P(210).text.replace("P.V. wrote the C and Python code, ran the exper
 assert "All authors commented on the draft." in P(210).text
 put(P(217), "AI ASSISTANCE DISCLOSURE")
 put(P(218), ("Generative AI tools were used for language editing, for checking the manuscript against the result files, and for Python plotting and build scripts. For the crossing-assist extension (Section 5.5), an AI coding assistant also wrote and ran the "
-             "C stage, the simulation, the analysis and the first draft of the related text, including its parts of the Abstract and of Sections 1, 2, 5.6 and 6. Its episode results were compared with a separate Python re-implementation, also written by the assistant. "
+             "C stage, the simulation, the analysis and the first draft of the related text, including its parts of the Abstract and of Sections 1, 2, 5.6 and 6. Its crossing results were compared with a separate Python re-implementation, also written by the assistant. "
              "The authors are responsible for reviewing the code, the results and the text."))
 exec(open(root + "/experiments_crossing/paper_audit_fixes.py", encoding="utf-8").read())
 d.save(out)

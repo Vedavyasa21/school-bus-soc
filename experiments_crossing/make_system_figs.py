@@ -72,3 +72,11 @@ for i, (t, c) in enumerate(steps):
         arrow(ax, (50, y - 0.5), (50, y - 6.5))
     y -= 18
 fig.savefig(OUT + "fig_method_flow_crossing.png", dpi=300, bbox_inches="tight", facecolor="white")
+
+# Fig. 8 of the extended paper: the plotting code of make_figures3.py, only with "Held-out" for "Hold-out"
+src = open("../experiments_extra/make_figures3.py", encoding="utf-8").read()
+part = src[src.index("# Fusion Rule ROC Sweep"):]
+part = part[:part.index('save(fig, "fig_fusion_roc.png")')]
+code = src[:src.index("# Architecture & Methodology")] + "\n" + part + 'save(fig, "fig_fusion_roc_crossing.png")\n'
+code = code.replace('R = "results/"', 'R = "../experiments_extra/results/"').replace("Hold-out", "Held-out").replace("hold-out", "held-out")
+exec(compile(code, "fig8", "exec"), {})

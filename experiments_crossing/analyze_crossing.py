@@ -145,14 +145,14 @@ for j, (sp, c, t) in enumerate((("design", "#3B69A8", "Design seeds"), ("holdout
     for xx, yy, b in zip(x, y, ci):
         ax[0].text(xx, b[1] + 0.35, f"{yy:.1f}", ha="center", fontsize=7.5)
 ax[0].set_xticks(range(3)); ax[0].set_xticklabels(lab)
-ax[0].set_ylabel("Conflicts (% of episodes)"); ax[0].set_ylim(0, 22)
+ax[0].set_ylabel("Conflicts (% of crossings)"); ax[0].set_ylim(0, 22)
 ax[0].legend(fontsize=7.5, frameon=False); ax[0].set_title("(a) Three designs", fontsize=9.5)
 
 m = C[(C.factor == "margin_ms") & (C.design == "FULL")]
 ax[1].plot(m.value / 1000, m.conflict, "o-", color="#B54A42", label="Conflicts left")
 ax[1].plot(m.value / 1000, m.aborts_needless, "s--", color="#4A4A4A", label="Needless STOP alerts")
 ax[1].axvline(2, color="#999", lw=0.8, ls=":")
-ax[1].set_xlabel("Time margin (s)"); ax[1].set_ylabel("Count (2,400 episodes)")
+ax[1].set_xlabel("Time margin (s)"); ax[1].set_ylabel("Count (2,400 crossings)")
 ax[1].set_ylim(0, 1050); ax[1].legend(fontsize=7.5, frameon=False, loc="upper left"); ax[1].set_title("(b) Margin trade-off", fontsize=9.5)
 
 sty = [("FIFO", "#3B69A8", "o-", "FIFO"), ("EDF", "#7D3C98", "v-", "EDF"),
@@ -162,7 +162,7 @@ for p, c, st, l in sty:
     g = G[(G.split == "design") & (G.stream == "LONG_RAW") & (G.policy == p)]
     ax[2].plot(g.load, g.cft, st, color=c, label=l, ms=4, lw=1.2)
 ax[2].axhline(S["design"]["full"]["k"], color="#777", lw=0.8, ls=":")
-ax[2].set_xlabel("Load (%)"); ax[2].set_ylabel("Conflicts (2,400 episodes)")
+ax[2].set_xlabel("Load (%)"); ax[2].set_ylabel("Conflicts (2,400 crossings)")
 ax[2].set_ylim(40, 178)
 ax[2].legend(fontsize=7.2, frameon=False, ncol=2, loc="upper left", columnspacing=0.7, handlelength=1.3, handletextpad=0.4); ax[2].set_title("(c) STOP alert in the raw queue", fontsize=9.5)
 for a in ax:

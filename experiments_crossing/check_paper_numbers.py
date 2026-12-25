@@ -41,7 +41,7 @@ for nm, sel in (("Design", [e for e in E if e["seed"] <= 100]), ("Held-out", [e 
     for lab, col in (("no assistance", "exp_noassist"), ("single check", "exp_once"), ("full design", "cft_full")):
         k = sum(e[col] for e in sel)
         extra = [str(len(ab)), str(nd)] if col == "cft_full" else ["–", "–"]
-        want(f"T25 {nm} {lab}", tabs[f"{nm}: {lab}"], [str(k), f"{100 * k / m:.2f}%", wilson(k, m)] + extra)
+        want(f"T25 {nm} {lab}", tabs[f"{nm}: {lab}"], [str(k), f"{(20000 * k + m) // (2 * m) / 100:.2f}%", wilson(k, m)] + extra)
         says(f"{100 * k / m:.1f}%")
     if nm == "Design":
         w = sorted(e["go_full"] - e["confirm_ms"] for e in sel)

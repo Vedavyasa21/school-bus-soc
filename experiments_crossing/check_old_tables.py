@@ -1,4 +1,4 @@
-"""Recomputes Tables 9-20 and 22 and the related sentences of Section 5 from the raw
+"""Recomputes Tables 9-23 and the related sentences of Section 5 from the raw
 result files and compares every cell with the paper.
 usage: python check_old_tables.py <experiments_extra/results> <paper.docx>"""
 import docx,csv,collections,math,numpy as np,re,sys
@@ -145,4 +145,19 @@ true("0.7x at 100%: the other 13 policies",all(float(w("0.7",100,p))<=.001 for p
 base={"LONG_RAW","LONG_REFRAC25"}
 dif={(st,l,p):abs(v("1.0",l,p,st)-ratio(st,l,p).mean()) for st in base for l in LD for p in A14}
 true("1.0x sweep equals main sweep at 100%",max(x for k,x in dif.items() if k[1]==100)==0); says(f"differ by at most {f3(max(dif.values()))} elsewhere")
+# Tables 21 and 23 against the stored gem5 output
+import os
+GEM=os.path.join(sys.argv[1],"..","..","experiments","results","")
+st=[{k:int(re.search(rf"^{k}\s+(\d+)",open(GEM+f+"/stats.txt").read(),re.M)[1]) for k in ("system.cpu.numCycles","simInsts")} for f in ("demo_timing","demo_quiet100","demo_stress")]
+cy=[s["system.cpu.numCycles"] for s in st]; ins=[s["simInsts"] for s in st]
+exp=[[f"{x:,}" for x in cy],[f"{x:,}" for x in ins],[up(x/1e6,2) for x in cy],[up(i/c,3) for i,c in zip(ins,cy)],[f"+{cy[0]-cy[1]:,} cyc","Baseline",f"+{up((cy[2]-cy[1])/1e3,1)}k cyc (overload)"]]
+for r,e in zip(T[20][1:],exp,strict=True):
+    for g,x in zip(r[1:],e,strict=True): eq(21,r[0],g,x)
+LG={}
+for c,f in (("MinorCPU","wcet_minor_run.log"),("TimingSimple","wcet_timing_run.log")):
+    for z in re.finditer(r"^(\w+)\s+min=\s*(\d+) p50=\s*(\d+) p95=\s*(\d+) max=\s*(\d+) mean=\s*([\d.]+) .*?mean=\s*([\d.]+) p95=\s*([\d.]+) max=\s*([\d.]+)",open(GEM+f).read(),re.M): LG[z[1],c]=z.groups()[1:]
+nm={"Core (No snprintf)":"CoreNoSnprintf","WarningGen (snprintf)":"WarningGen"}
+for r in T[22][1:]:
+    a=LG[nm.get(r[0],r[0]),r[1]]
+    for g,x in zip(r[2:],[f"{int(q):,}" for q in a[:4]]+[f"{a[5]} µs",f"{a[6]} / {a[7]}"],strict=True): eq(23,r[0]+" "+r[1],g,x)
 print(dict(cnt)); print(sum(cnt.values()),"checks,",len(bad),"differences"); [print(b) for b in bad]; sys.exit(bool(bad))

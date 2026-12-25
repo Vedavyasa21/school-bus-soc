@@ -82,7 +82,7 @@ sends a CRITICAL V2V STOP alert through the existing scheduler if a vehicle appe
 | `experiments_crossing/analyze_crossing.py` | statistics and Figs. 16-17 |
 | `experiments_crossing/build_paper.py` | builds the extended paper from the v1.6 DOCX |
 | `experiments_crossing/paper_audit_fixes.py` | audit corrections, applied by `build_paper.py` |
-| `experiments_crossing/check_old_tables.py` | recomputes Tables 9-20 and 22 from the result CSV files and compares them with the paper |
+| `experiments_crossing/check_old_tables.py` | recomputes Tables 9-23 from the result files and the stored gem5 output and compares them with the paper |
 | `experiments_crossing/check_paper_numbers.py` | checks the numbers of Section 5.5, the citations and the numbering |
 | `experiments_crossing/show_1_demo.sh` ... `show_4_gem5.sh` | short terminal output for screenshots |
 | `experiments_crossing/recheck_old_results.sh` | re-runs the v1.6 experiments in a temporary copy and compares the CSV files |

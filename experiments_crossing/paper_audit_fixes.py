@@ -96,6 +96,9 @@ fix("[Online]. Available: https://www.nhtsa.gov/road-safety/school-bus-safety [A
     "Accessed: Dec. 2, 2026. [Online]. Available: https://www.nhtsa.gov/road-safety/school-bus-safety")
 fix("[Online]. Available: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf [Accessed: Dec. 2, 2026]",
     "Accessed: Dec. 2, 2026. [Online]. Available: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf")
+fix("all results are in Section 5.", "the main results are in Section 5.")
+fix("tested in Section 5.1 are renormalized (Table 11 lists the effective shares)", "tested in Section 5.1 are renormalized (the effective shares are listed there)")
+fix("scaled to 50 MHz × 1.5, Table 23).", "scaled to 50 MHz × 1.5, Section 5.4).")
 fix("ours tests cheap 3-channel C node", "ours uses 3 cheap channels")
 fix("next-generation systems,” IEEE Comput.,", "next-generation systems,” Computer,")
 
@@ -199,6 +202,9 @@ for p in body_paras():
         while x is not None and next(x.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}blip"), None) is not None:
             Paragraph(x, d).paragraph_format.keep_with_next = True
             x = x.getprevious()
+# Fig. 8: same plot, with "Held-out" spelled as in the text
+cap8 = next(p for p in d.paragraphs if p.text.startswith("Fig. 8."))
+swap_picture(next(i for i, e in enumerate(B) if e is cap8._p.getprevious()), "fig_fusion_roc_crossing.png")
 # Fig. 15 slightly smaller, so that its caption stays on the same page
 cap15 = next(p for p in d.paragraphs if p.text.startswith("Fig. 15."))
 for x in cap15._p.getprevious().iter():
