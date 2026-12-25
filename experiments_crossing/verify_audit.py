@@ -1,6 +1,6 @@
-"""Second computation of the audit_sweeps.c results, in Python.
+"""Calculates the audit_sweeps.c results again in Python.
 
-1. The unmodified setting must equal the main results (sweep_ext.csv,
+1. The normal setting must equal the main results (sweep_ext.csv,
    scheduler_sweep.csv, episodes.csv).
 2. Sensor generator, fusion, zones, detection of the waiting person, late
    appearance, coalescing and the queue simulations are written again here and

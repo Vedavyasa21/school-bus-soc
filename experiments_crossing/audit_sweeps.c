@@ -1,9 +1,8 @@
-/* audit_sweeps.c - extra sensitivity runs asked for by the paper audit.
+/* audit_sweeps.c - extra runs for Table 27 and the frame-interval test.
  *
- * Nothing here changes an earlier result: crossing_sweep.c (and through it
- * sweep.c) is included unchanged and every extra run has its own output file.
- * The unmodified setting is always run too, so that each file can be compared
- * with the main results (see verify_audit.py).
+ * crossing_sweep.c (and through it sweep.c) is included as it is.  Each run
+ * writes its own file, so the main results stay the same.  The normal setting
+ * is run again too, and verify_audit.py compares it with the main results.
  *
  *  results/audit_range.csv     person at 50-150 or 50-250 cm, frame gap floor
  *  results/audit_equipped.csv  per crossing: conflict with and without STOP

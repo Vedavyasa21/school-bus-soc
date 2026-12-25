@@ -1,6 +1,6 @@
-"""Independent check of crossing_sweep.c.
+"""Checks crossing_sweep.c with a separate Python version.
 
-Re-implements the episode parameters, radar noise, controller and conflict rule
+Writes the crossing values, radar noise, controller and conflict rule again
 in Python (no C code shared) and compares every episode with episodes.csv.
 Then checks the scheduler CSV against episodes.csv and the paper's own sweep.
 Exit code 0 only when everything matches.

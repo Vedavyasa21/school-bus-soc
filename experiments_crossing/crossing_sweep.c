@@ -1,4 +1,4 @@
-/* crossing_sweep.c - crossing-assist experiments (extension of the paper).
+/* crossing_sweep.c - crossing-assist experiments.
  *
  * Part 1  Controller level: 100 seeds x 24 crossing episodes, three designs
  *         (NO-ASSIST, CHECK-ONCE, FULL) and one-factor sweeps over radar
@@ -7,10 +7,10 @@
  * Part 2  Scheduler level: the ABORT alerts of the FULL design are injected as
  *         CRITICAL events into the N = 1,000 LONG_RAW and LONG_REFRAC25
  *         background streams (same generator, same seeds and loads as the
- *         paper) and served by six existing policies.
+ *         paper) and served by six of the policies.
  *
- * sweep.c is included unchanged; only its policy simulators are used.
- * All quantities are integer ms / cm / cm/s.
+ * sweep.c is included as it is, for its policy simulators.
+ * Units: ms, cm, cm/s (integers).
  */
 #include "sensor_input.h"
 #define main sweep_main_unused
@@ -51,7 +51,7 @@ typedef struct { int go_ms; int abort_ms; } EpRun;
 static Episode eps[N_SEEDS][N_EP];
 static int seed_base = 0;           /* 0: design seeds 1-100, 100: held-out seeds 101-200 */
 
-/* ---- deterministic hashing so every configuration sees the same noise ---- */
+/* ---- random numbers from a hash, so every setting gets the same noise ---- */
 static uint32_t mix32(uint32_t x)
 {
     x += 0x9E3779B9u;

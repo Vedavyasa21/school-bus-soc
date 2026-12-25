@@ -1,6 +1,6 @@
 /* crossing_demo.c - prints five crossings of the simulation step by step.
- * Same episodes, noise and controller as crossing_sweep.c; the outcome of each
- * case is compared with run_episode() before it is printed.
+ * Uses the same crossings, noise and controller as crossing_sweep.c.  Each case
+ * is checked against run_episode() before the result is printed.
  */
 #define CROSSING_NO_MAIN
 #include "crossing_sweep.c"

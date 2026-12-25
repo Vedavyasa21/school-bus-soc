@@ -1,18 +1,17 @@
 #ifndef CROSSING_ASSIST_H
 #define CROSSING_ASSIST_H
 
-/* Crossing assist (extension stage).
+/* Crossing assist stage.
  *
- * Runs after the Stage-1 fusion has confirmed a person waiting at the bus
- * door.  It watches a forward/rearward vehicle radar and decides:
+ * Starts after the fusion stage has confirmed a person at the bus door.
+ * It reads the vehicle radar and decides:
  *   GO    - no vehicle can reach the crossing before the person is across,
  *   HOLD  - a vehicle is too close, keep waiting,
- *   ABORT - a vehicle appears while the person is crossing; an ABORT is
- *           turned into a CRITICAL alert (V2V STOP broadcast) that goes
- *           through the existing priority scheduler.
+ *   ABORT - a vehicle appears while the person is crossing.  This gives one
+ *           CRITICAL alert (V2V STOP) that goes to the same scheduler.
  *
- * All arithmetic is integer (cm, cm/s, ms) so that the stage can be profiled
- * on the same rv64gc/gem5 setup as the other stages.
+ * Only integers are used (cm, cm/s, ms), same as the other stages, so it
+ * runs on the same gem5 setup.
  */
 
 #include <stdint.h>

@@ -97,11 +97,10 @@ for cap_ in ("Fig. 18.", "Fig. 19."):
                 x.set("cy", str(round(int(x.get("cy")) * 0.87)))
         e = e.getnext()
 
-# The separate section on AI tools is left out at the authors' request
+# This section is left out at the authors' request
 h_ = at("AI ASSISTANCE DISCLOSURE")
 t_ = h_.getnext()
 assert "".join(x.text or "" for x in t_.iter(W_ + "t")).startswith("Generative AI tools were used")
 for e in (h_, t_):
     e.getparent().remove(e)
-fix(", with the AI assistance disclosed below.", ", with AI assistance.")
 assert sum(p.text.startswith("Upon reasonable request, supporting simulation and experimental results and computer code can be obtained from the corresponding author.") for p in d.paragraphs) == 1

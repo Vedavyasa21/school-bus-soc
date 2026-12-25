@@ -221,6 +221,9 @@ name = next(p for p in d.paragraphs if p.text.startswith("Pasupuleti Vedavyasa1,
 assert name.runs[1].text == "1" and name.runs[1].font.superscript
 name.runs[1].text = "1,*"
 
+# ---- 8. final wording ---------------------------------------------------------
+exec(open(root + "/experiments_crossing/paper_wording.py", encoding="utf-8").read())
+
 # mathematical symbols: real subscripts instead of underscores (code names stay as they are)
 SYM = re.compile(r"(?<![A-Za-z_])([wsW])_(US|PR|MO)(?![A-Za-z_])|(?<![A-Za-z_])(d)_(stop)|(?<![A-Za-z_])(v)_(cms|kmh)|(?<![A-Za-z_])(T)_(left|margin)"
                  r"|(?<![A-Za-z_])(t)_(msg|r)(?![A-Za-z_])|(ρ)_(CPU,mean)|(?<![A-Za-z_])(p)_(Holm|H)(?![A-Za-z_])")

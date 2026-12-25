@@ -1,4 +1,4 @@
-"""Table 27, third audit: person at 50-250 cm AND a limited share of vehicles
+"""Table 27: person at 50-250 cm AND a limited share of vehicles
 that obey STOP.  Counts conflicts directly, with and without STOP reception,
 from the Python version of the crossing model, and compares them with the C
 results (audit_range.csv).  Also counts what the text says about slower frames

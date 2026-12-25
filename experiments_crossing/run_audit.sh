@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Extra sensitivity runs of the second audit (Table 27, frame intervals) and
-# their second computation in Python.  Writes only results/audit_*.csv.
+# Extra runs for Table 27 and the frame intervals, then the same calculation
+# again in Python.  Writes only results/audit_*.csv.
 set -e
 cd "$(dirname "$0")"
 SRC=../src

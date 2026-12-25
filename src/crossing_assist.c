@@ -55,8 +55,8 @@ uint32_t ca_tta_ms(const RadarFrame *r)
     return (uint32_t)(((uint64_t)r->range_cm * 1000u) / (uint32_t)r->closing_cms);
 }
 
-/* While waiting the whole design crossing time counts; once crossing, only
- * the part of it that is still ahead, plus the margin. */
+/* Before GO: full crossing time + margin.
+ * After GO: only the time that is left + margin. */
 uint32_t ca_need_ms(const CaCtx *c, uint32_t now_ms)
 {
     uint32_t full = ca_design_cross_ms(&c->p);
